@@ -43,7 +43,7 @@ the measurement nobody will repeat.
 
 - 2026-12-23 - the manual is complete at 241 steps and 447 parts. every one of the 5,070 CAD
   bodies is drawn (5,062) or left out with a reason (8: printed-in supports, two duplicate
-  inserts). the model file is 7.3 MiB, so no circuit board component was left out for size:
+  inserts). the model file is 7.7 MiB, so no circuit board component was left out for size:
   the limit set in the plan was 16 MB.
 - 2026-12-23 - two parts of the CAD are in no guide and are drawn where the CAD has them, with
   a note and no instruction: the Lip Spool Holder (a mod from the Positron repository, where

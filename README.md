@@ -20,7 +20,7 @@ it is a copy of the [Prusawire interactive manual](https://github.com/erikbuild/
 
 ## commands
 
-needs Node 24 (pinned in `.node-version`. the suite also passes on Node 26), [uv](https://docs.astral.sh/uv/) for Python 3.12 and native OpenCascade, [Git LFS](https://git-lfs.com) for the file in `source/`, and Google Chrome for the browser tests.
+needs Node (`.node-version` pins 24.22.2, as the Prusawire project does. this manual was built and tested on Node 26.13.0, and has not been run on 24), [uv](https://docs.astral.sh/uv/) for Python 3.12 and native OpenCascade, [Git LFS](https://git-lfs.com) for the file in `source/`, and Google Chrome for the browser tests.
 
 | command | does |
 |---|---|

@@ -136,7 +136,7 @@ two files.
 ## check your work
 
 ```bash
-CHAPTERS=NN,<the chapters it builds on> BUILD_OUT=build/chNN npm run build:data    # must finish without errors
+CHAPTERS=NN,<the chapters it builds on> BUILD_OUT=build/chNN npm run build:data    # must finish without errors. after `npm run step`, run `npm run build:hardware` first
 BUILD_OUT=build/chNN node tools/snap.cjs "<chapter title>"                         # or step ids, step numbers, section names
 ```
 
@@ -145,14 +145,14 @@ BUILD_OUT=build/chNN node tools/snap.cjs "<chapter title>"                      
 - read every snapshot and compare it with the guide's pictures: the right parts, the right places, a sensible direction of travel, and a camera that shows the action
 - a part that passes through another part on its way in is a wrong vector or a wrong `parent`. the snapshot shows only the start and the end, so think the path through. where no straight path exists, let the part appear in place (a zero vector) and say so in a tip
 - compare the hardware the chapter installs with the guide step, line by line. a difference is either a mistake or an entry for "CAD vs guide"
-- for every choice among solids the CAD names alike, add a test to `tests/chapters.test.cjs` that the choice survives a reordering of the instance list
+- choose among solids the CAD names alike by geometry, and number hardware by position. `tests/chapters.test.cjs` reorders the CAD's whole instance list three ways and fails when anything a chapter draws changes
 
 then the manual so far:
 
 ```bash
 npm run build     # hardware, model, page
-node --test tests/catalog.test.cjs tests/chapters.test.cjs tests/model.test.cjs tests/accounting.test.cjs
+node --test tests/catalog.test.cjs tests/chapters.test.cjs tests/model.test.cjs tests/accounting.test.cjs tests/coverage.test.cjs
 npm run serve     # http://localhost:8766/
 ```
 
-`npm test` runs everything, including `tests/coverage.test.cjs`, which passes only when all ten chapters are written.
+`npm test` runs everything, the walk through every step in headless Chrome included.
