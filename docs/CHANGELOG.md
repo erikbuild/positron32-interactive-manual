@@ -6,6 +6,7 @@
 
 - build: the STEP reader repairs component names whose Chinese text the CAD export wrote in a broken encoding (`Z¶èÂÖ` is read as `Z惰轮`), and drops line breaks inside a name
 - build: `npm run tree` prints the CAD product tree to `build/tree.txt`, with the number of solids in every branch
+- build: `npm run guide` downloads LDO's ten guides into `build/guide/` for chapter authors (each page, its text, 378 pictures), and fails when a guide's step counts no longer match `tools/guides.cjs`. nothing of it goes into git
 - build: a chapter leaves CAD instances out with a reason (`leaveOut`), and the build writes `build/accounting.json`: every CAD instance as drawn, left out, or not accounted for
 
 ### changed
