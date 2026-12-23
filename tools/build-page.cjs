@@ -16,8 +16,8 @@ const dataUri = (file, type) => `data:${type};base64,` + fs.readFileSync(path.jo
 
 // Where the source lives and where the page is published. An empty value leaves its links
 // out of the page.
-const REPO_URL = 'https://github.com/erikbuild/prusawire-interactive-manual';
-const CANONICAL = 'https://erikbuild.github.io/prusawire-interactive-manual/';
+const REPO_URL = '';
+const CANONICAL = '';
 
 const model = JSON.parse(read('build/model.json'));
 const bin = read('build/model.bin.gz.b64');
@@ -57,8 +57,8 @@ if (split < 0) throw Error('page.html must contain the #view canvas');
 const head = sitePage.slice(0, split).trim().replace(/<meta name="claude:viewport-fit-sides"[^>]*>\n?/, '');
 const body = sitePage.slice(split);
 const standalone = `<!doctype html>
-<!-- Prusawire 2026.R1 interactive manual. GPL-3.0. Built on the VORON Trident R2 interactive manual
-     by Mairis Skuja (Iconic FAB).${REPO_URL ? ` Source and credits: ${REPO_URL}` : ''} -->
+<!-- Positron V3.2 interactive manual. GPL-3.0. Built on the Prusawire interactive manual, which adapts
+     the VORON Trident R2 interactive manual by Mairis Skuja (Iconic FAB).${REPO_URL ? ` Source and credits: ${REPO_URL}` : ''} -->
 <html lang="en">
 <head>
 <meta charset="utf-8">

@@ -1,13 +1,13 @@
-<title>Prusawire 2026.R1 Interactive Manual</title>
+<title>Positron V3.2 Interactive Manual</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Interactive 3D companion to the Prusawire 2026.R1 assembly manual. Every step animated on the Prusawire CAD.">
+<meta name="description" content="Interactive 3D companion to LDO's Positron V3.2 assembly guides. Every step animated on the Positron CAD.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@300..800&display=swap">
 <style>
 /* Layout: a blank drafting sheet fills the window; the step card sits on its left edge
    (bottom sheet on phones), tool buttons and on-demand panels hug the top-right edge.
-   Look follows the Prusawire manual: white sheet, grey line art, orange headings,
+   The look: white sheet, grey line art, orange headings,
    light-blue fill on the parts added in a step and blue rounded labels for hardware. */
 :root {
   --paper: #ffffff;
@@ -15,7 +15,7 @@
   --ink-soft: #7b8086;
   --rule: #e3e5e8;
   --panel: #ffffff;
-  --accent: #de9400;      /* Prusawire orange, as in the manual's headings */
+  --accent: #de9400;      /* orange, for headings and the current step */
   --warn: #ed3024;
   --brass: #a8740f;
   --steel: #5d7a93;
@@ -289,13 +289,13 @@ body[data-mode="explore"] .explore-body { display: block; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
-<canvas id="view" aria-label="3D line drawing of the Prusawire. Drag to orbit, scroll to zoom, click a part to identify it."></canvas>
+<canvas id="view" aria-label="3D line drawing of the Positron V3.2. Drag to orbit, scroll to zoom, click a part to identify it."></canvas>
 <svg id="labels" aria-hidden="true"></svg>
 <div id="tip" hidden></div>
 <div id="confetti" aria-hidden="true"></div>
 
 <header id="topbar">
-  <div class="brand"><b>Prusawire 2026.R1</b><span class="sep" aria-hidden="true">·</span><span class="sub">Interactive Manual<sup>Beta</sup></span></div>
+  <div class="brand"><b>Positron V3.2</b><span class="sep" aria-hidden="true">·</span><span class="sub">Interactive Manual<sup>Beta</sup></span></div>
   <div class="tools">
     <button type="button" class="tbtn" data-panel="options" aria-expanded="false" title="Parts and hardware list"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h8M13 4h1M2 12h3M8 12h6"/><circle cx="11.5" cy="4" r="1.5"/><circle cx="6.5" cy="12" r="1.5"/></svg><span class="t">Configure</span></button>
     <button type="button" class="tbtn" data-panel="display" aria-expanded="false" title="Linework, colour and theme"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 13 13 2M2 9l7-7M6 14l8-8"/></svg><span class="t">Display</span></button>
@@ -329,23 +329,23 @@ body[data-mode="explore"] .explore-body { display: block; }
     </div>
     <div class="explore-body">
       <div class="eyebrow"><span>Explore</span></div>
-      <h2>Prusawire 2026.R1</h2>
-      <p>An animated 3D companion to the Prusawire assembly manual. Spread the printer along its assembly paths, drag to orbit, scroll to zoom, and click a part to see its name and the step that installs it.</p>
+      <h2>Positron V3.2</h2>
+      <p>An animated 3D companion to LDO's Positron V3.2 assembly guides, drawn from the V3.2.2 CAD (export of 2026-01-26). Spread the printer along its assembly paths, drag to orbit, scroll to zoom, and click a part to see its name and the step that installs it.</p>
       <div class="slider-row"><label for="explode">Spacing</label><input type="range" id="explode" min="0" max="150" value="70"><output id="explode-val">70%</output></div>
       <button type="button" class="btn primary start" id="start-building">Start building <span aria-hidden="true">→</span></button>
-      <p class="hint"><span id="step-total">0</span> steps in <span id="chapter-total">0</span> chapters, from the rubber feet to the spool holder.</p>
-      <p class="notice"><b>The manual is the reference.</b> This page follows the <a href="https://github.com/Positron3D/Prusawire/blob/main/Manuals/Prusawire_2026.R1_Assembly_Manual.pdf" target="_blank" rel="noopener">Prusawire assembly manual</a>. Where the two differ, follow the manual.</p>
+      <p class="hint"><span id="step-total">0</span> steps in <span id="chapter-total">0</span> chapters, from the extruder to the folded printer.</p>
+      <p class="notice"><b>LDO's guide is the reference.</b> This page follows <a href="https://ldomotion.com/guides" target="_blank" rel="noopener">LDO's Positron V3.2 assembly guides</a>. Where the two differ, follow the guide.</p>
       <section class="about" aria-labelledby="about-title">
         <h3 id="about-title">Credits</h3>
-        <p>Prusawire is designed by the Prusawire team at <a href="https://positron3d.com" target="_blank" rel="noopener">Positron 3D</a> and its community contributors.</p>
-        <p>The 3D model, the step order and the instructions here come from the open-source <a href="https://github.com/Positron3D/Prusawire" target="_blank" rel="noopener">Prusawire</a> 2026.R1 release: the CAD assembly and the assembly manual (updated 2026-07-28), used under GPL-3.0.</p>
-        <p>Built on the <a href="https://github.com/mairisskuja/voron-trident-r2-interactive-manual" target="_blank" rel="noopener">VORON Trident R2 interactive manual</a> by <b>Mairis Skuja</b> · <a href="https://iconic-fab.com" target="_blank" rel="noopener">Iconic FAB</a> (GPL-3.0).</p>
+        <p>The Positron V3.2 is designed by the <a href="https://positron3d.com" target="_blank" rel="noopener">Positron Team</a> and <a href="https://ldomotion.com" target="_blank" rel="noopener">LDO</a>, from the original Positron V3 by Kralyn.</p>
+        <p>The 3D model comes from the open-source <a href="https://github.com/Positron3D/Positron" target="_blank" rel="noopener">Positron</a> CAD, version V3.2.2, used under CC BY-SA 4.0. The step order follows LDO's assembly guides: every step links to the guide step it is based on, and the step text is written for this page.</p>
+        <p>Built on the <a href="https://github.com/erikbuild/prusawire-interactive-manual" target="_blank" rel="noopener">Prusawire interactive manual</a>, which is built on the <a href="https://github.com/mairisskuja/voron-trident-r2-interactive-manual" target="_blank" rel="noopener">VORON Trident R2 interactive manual</a> by <b>Mairis Skuja</b> · <a href="https://iconic-fab.com" target="_blank" rel="noopener">Iconic FAB</a> (GPL-3.0).</p>
         <p>Line-art renderer built on <a href="https://github.com/jakubkrehel/skills" target="_blank" rel="noopener">teardown</a> by Jakub Krehel (MIT).</p>
 <!--REPO_LINKS_START-->
         <p>Source code, license (GPL-3.0) and full credits: <a href="<!--REPO_URL-->" target="_blank" rel="noopener">GitHub</a>.</p>
         <p>Found a mistake? <a href="<!--REPO_URL-->/issues" target="_blank" rel="noopener">Open an issue</a>.</p>
 <!--REPO_LINKS_END-->
-        <p>Need build help? The Prusawire community is on the <a href="https://discord.gg/positron" target="_blank" rel="noopener">Positron 3D Discord</a>, in #prusawire-questions.</p>
+        <p>Need build help? The Positron community is on the <a href="https://discord.gg/positron" target="_blank" rel="noopener">Positron 3D Discord</a>, and the <a href="https://wiki.positron3d.com" target="_blank" rel="noopener">Positron wiki</a> covers software, tuning and troubleshooting.</p>
       </section>
     </div>
   </div>
@@ -431,7 +431,7 @@ body[data-mode="explore"] .explore-body { display: block; }
 
 <a class="author" id="logo-corner" href="https://iconic-fab.com/" target="_blank" rel="noopener" title="Iconic FAB"><span>Built on the interactive manual<br>by <b>Mairis Skuja · Iconic FAB</b></span></a>
 
-<div id="loading"><div><b>Prusawire 2026.R1 · Interactive Manual</b><span id="load-state">Loading…</span></div></div>
+<div id="loading"><div><b>Positron V3.2 · Interactive Manual</b><span id="load-state">Loading…</span></div></div>
 
 <script type="application/json" id="model-meta"><!--MODEL_META--></script>
 <script type="text/plain" id="model-bin"><!--MODEL_BIN--></script>

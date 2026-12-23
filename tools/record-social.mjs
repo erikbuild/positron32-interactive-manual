@@ -9,9 +9,9 @@
 // --site is the address shown under the title in the caption. Without it the caption is the title alone.
 //
 // Writes, in --out:
-//   prusawire-2026-r1-explode-1080x1080.mp4   square, H.264, 30 fps, one loop
-//   prusawire-2026-r1-explode-1080x1920.mp4   9:16 for reels and stories
-//   prusawire-2026-r1-explode-poster.png      1080x1080 still of the fully exploded moment
+//   positron-v3-2-explode-1080x1080.mp4   square, H.264, 30 fps, one loop
+//   positron-v3-2-explode-1080x1920.mp4   9:16 for reels and stories
+//   positron-v3-2-explode-poster.png      1080x1080 still of the fully exploded moment
 //
 // How it works: headless Google Chrome is driven over the DevTools Protocol. Before the page
 // loads, a script replaces performance.now and requestAnimationFrame with a virtual clock, so
@@ -47,8 +47,8 @@ const POSTER_S = 2.5 + 6 + 3.5;      // middle of the exploded hold
 // Each format: video size; the drawing is framed between `top` and `bottom` (video px from the edges),
 // the caption baseline sits `caption` px above the bottom (higher on 9:16, clear of the reels/stories UI).
 const FORMATS = [
-  {key: 'square', w: 1080, h: 1080, file: 'prusawire-2026-r1-explode-1080x1080.mp4', top: 40, bottom: 196, caption: 64, bitrate: 3_000_000, poster: 'prusawire-2026-r1-explode-poster.png'},
-  {key: 'vertical', w: 1080, h: 1920, file: 'prusawire-2026-r1-explode-1080x1920.mp4', top: 220, bottom: 490, caption: 330, bitrate: 3_400_000},
+  {key: 'square', w: 1080, h: 1080, file: 'positron-v3-2-explode-1080x1080.mp4', top: 40, bottom: 196, caption: 64, bitrate: 3_000_000, poster: 'positron-v3-2-explode-poster.png'},
+  {key: 'vertical', w: 1080, h: 1920, file: 'positron-v3-2-explode-1080x1920.mp4', top: 220, bottom: 490, caption: 330, bitrate: 3_400_000},
 ].filter(f => !ONLY || f.key === ONLY);
 
 fs.mkdirSync(OUT, {recursive: true});
@@ -136,7 +136,7 @@ const RECORD = (f, frames, posterFrame, shots) => `(async () => {
     ctx.textBaseline = 'alphabetic';
     if (site) { ctx.fillStyle = '#7b8086'; ctx.font = '600 27px Nunito'; ctx.fillText(site, x, base); }
     ctx.fillStyle = '#3b3e42'; ctx.font = '800 41px Nunito';
-    ctx.fillText('Prusawire 2026.R1 \\u00b7 Interactive Manual', x, site ? base - 46 : base);
+    ctx.fillText('Positron V3.2 \\u00b7 Interactive Manual', x, site ? base - 46 : base);
   };
   const draw = () => {
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);

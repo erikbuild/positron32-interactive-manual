@@ -1,4 +1,4 @@
-// ABOUTME: The Prusawire 2026.R1 interactive manual viewer: draws the model as line art and plays
+// ABOUTME: The Positron V3.2 interactive manual viewer: draws the model as line art and plays
 // ABOUTME: the assembly steps, with the parts list, display options and hidden-line exports.
 //
 // WebGL line-art preview (silhouettes + CAD feature edges on paper-coloured faces),
@@ -28,7 +28,7 @@ const KIND_LABEL = MODEL.kinds, KIND_ORDER = Object.keys(MODEL.kinds);
 const GUIDES = new Map(MODEL.guides.map(g => [g.chapter, g]));
 
 // ---------- persistent viewer preferences (per browser) ----------
-const PREF_KEY = 'prusawire-2026-r1-manual-v1';
+const PREF_KEY = 'positron-v3-2-manual-v1';
 const defaults = {
   highlight: true,
   fill: true, primary: '#2b2f33', accent: '#ea7a1e',
@@ -345,7 +345,7 @@ function partStyle(p, s) {
   }
   if (prefs.highlight) {
     if (p.kind === 'insert') face = tint('#' + T.brass.getHexString(), T.dark ? 0.55 : 0.72);
-    else if (['bolt', 'bearing', 'rail', 'rod', 'tnut', 'nut', 'washer', 'shim'].includes(p.kind)) face = tint('#' + T.steel.getHexString(), T.dark ? 0.6 : 0.72);
+    else if (['bolt', 'bearing', 'rail', 'rod', 'tnut', 'nut', 'washer', 'shim', 'standoff', 'spring'].includes(p.kind)) face = tint('#' + T.steel.getHexString(), T.dark ? 0.6 : 0.72);
   }
   const focus = new Set(mode === 'steps' ? s.focus || [] : []);
   const isFocus = isolated || mode === 'explore' || !s.movers.length && !focus.size || focus.has(p.id) || movers.has(p.id) || bench.has(p.id) || (s.bench && !movers.has(p.id));
@@ -1112,7 +1112,7 @@ async function buildSvg() {
   });
   const svg = composeSvg(result.markup, vis, $('ex-transparent').checked);
   const s = steps[stepIndex];
-  const base = mode === 'explore' ? `prusawire-2026-r1-exploded-${Math.round(explode * 100)}` : isolated ? `prusawire-2026-r1-${isolated}` : `prusawire-2026-r1-step-${String(stepIndex + 1).padStart(2, '0')}-${s.id}`;
+  const base = mode === 'explore' ? `positron-v3-2-exploded-${Math.round(explode * 100)}` : isolated ? `positron-v3-2-${isolated}` : `positron-v3-2-step-${String(stepIndex + 1).padStart(2, '0')}-${s.id}`;
   return {svg, name: `${base}-${prefs.linework}`};
 }
 async function exportSheet(format) {
@@ -1165,11 +1165,11 @@ function composeSvg(markup, vis, transparent) {
   T = saved;
   const inner = doc.documentElement.innerHTML;
   const title = mode === 'explore' ? 'Exploded view' : isolated ? byId.get(isolated).name : `Step ${stepIndex + 1}: ${s.section}, ${s.title}`;
-  const caption = `PRUSAWIRE 2026.R1 · ${title.toUpperCase()} · NTS · PROJECTED FROM THE PRUSAWIRE CAD (GPL-3.0)`;
+  const caption = `POSITRON V3.2 · ${title.toUpperCase()} · NTS · PROJECTED FROM THE POSITRON CAD (CC BY-SA 4.0)`;
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="420mm" height="297mm" viewBox="0 0 420 297" role="img" aria-labelledby="t d">
-<title id="t">Prusawire 2026.R1: ${escapeHtml(title)}</title>
-<desc id="d">Hidden-line drawing projected from the Prusawire 2026.R1 CAD assembly (Positron3D/Prusawire, GPL-3.0). Linework: ${LINEWORK[prefs.linework].label}. Not to scale.</desc>
+<title id="t">Positron V3.2: ${escapeHtml(title)}</title>
+<desc id="d">Hidden-line drawing projected from the Positron V3.2.2 CAD assembly (Positron3D/Positron, CC BY-SA 4.0). Linework: ${LINEWORK[prefs.linework].label}. Not to scale.</desc>
 ${transparent ? '' : '<rect width="420" height="297" fill="#ffffff"/>'}
 <g fill="none" stroke="#202020" stroke-linecap="round" stroke-linejoin="round">${inner}</g>
 <text x="14" y="289" font-family="Helvetica, Arial, sans-serif" font-size="2.6" fill="#202020" letter-spacing=".2">${escapeHtml(caption)}</text>

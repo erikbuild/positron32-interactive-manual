@@ -28,7 +28,7 @@ test('the start page loads the model and draws the printer', async () => {
 
   const shot = decode(await page.screenshot());
 
-  assert.equal(await page.evaluate('document.title'), 'Prusawire 2026.R1 Interactive Manual');
+  assert.equal(await page.evaluate('document.title'), 'Positron V3.2 Interactive Manual');
   assert.equal(await page.evaluate('document.body.dataset.mode'), 'explore');
   assert.equal(await page.evaluate(text('step-total')), String(model.steps.length));
   assert.equal(await page.evaluate(text('chapter-total')), String(new Set(model.steps.map(s => s.chapter)).size));
@@ -72,6 +72,35 @@ test('a step opens by its address and lists what it installs', async () => {
   assert.equal(await page.evaluate(text('step-title')), step.title);
   assert.deepEqual(items.map(i => i.replace(/\s*i$/, '')).sort(), [...expected].map(([name, n]) => `${n}×${name}`).sort());
   assert.ok(inkedPixels(shot, DRAWING) > 2000, 'the drawing area is blank');
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('an address that names no step opens the start page', async () => {
+  const page = await browser.open(`${site.url}#no-such-step`);
+  await page.waitFor(LOADED);
+  await sleep(500);
+
+  assert.equal(await page.evaluate('document.body.dataset.mode'), 'explore');
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('the page is the Positron\'s: its name, LDO\'s guides as the reference, and credits for the CAD', async () => {
+  const page = await browser.open(site.url);
+  await page.waitFor(LOADED);
+
+  const brand = await page.evaluate(`document.querySelector('.brand').textContent`);
+  const notice = await page.evaluate(`document.querySelector('.notice').textContent`);
+  const links = await page.evaluate(`[...document.querySelectorAll('.explore-body a')].map(a => a.href)`);
+  const outsideCredits = await page.evaluate(`(() => { const body = document.body.cloneNode(true); body.querySelectorAll('.about, script').forEach(e => e.remove()); return body.textContent; })()`);
+
+  assert.match(brand, /^Positron V3\.2/);
+  assert.match(notice, /LDO.s guide is the reference/);
+  for (const address of ['https://ldomotion.com/guides', 'https://github.com/Positron3D/Positron', 'https://wiki.positron3d.com/', 'https://github.com/erikbuild/prusawire-interactive-manual']) {
+    assert.ok(links.includes(address), `no link to ${address} among ${links.join(', ')}`);
+  }
+  assert.doesNotMatch(outsideCredits, /Prusawire|2026\.R1/);
   assert.deepEqual(page.errors, []);
   await page.close();
 });
