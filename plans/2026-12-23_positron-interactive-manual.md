@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+**Status, 2026-12-23:** tasks 1 to 19 are done on `wip/positron-manual`: 241 steps in ten chapters, 158 tests passing, reviewed once with its findings fixed. task 20 waits for Erik. task 19's step 3, the walk through the whole manual in a browser, was done by the test that clicks through every step and by looking at single pages: Erik's own walk is still to come.
+
 **Goal:** a static web page that plays every step of LDO's ten Positron V3.2 assembly guides on the Positron V3.2.2 CAD.
 
 **Architecture:** the engine of the Prusawire interactive manual is copied in at `9d65b66` and adapted in five places: where a step comes from (a guide step, not a PDF page), which CAD instances are accounted for, which names are hardware, how CAD names are read, and what the page calls itself. Each LDO guide becomes one chapter module that picks parts out of the CAD product tree and describes the guide's steps. Chapters 01 to 07 build sub-assemblies on the bench, and chapters 08 and 09 carry them onto the printer.
@@ -73,8 +75,8 @@ conditions the spec implies and a reader will meet. each has its test in the tas
 **Interfaces:**
 - Produces: a working toolchain (`npm ci`, `npm run setup`), the commit hooks, `npm run step` pointing at `source/PositronV3.2.2_2026-01-26.step`
 
-- [ ] **Step 1:** on `main`, commit `.gitattributes .gitignore .lfsconfig SPEC.md plans/` as `docs: add the spec and the plan`. create and switch to `wip/positron-manual`
-- [ ] **Step 2:** copy the committed state of the engine, not its working tree:
+- [x] **Step 1:** on `main`, commit `.gitattributes .gitignore .lfsconfig SPEC.md plans/` as `docs: add the spec and the plan`. create and switch to `wip/positron-manual`
+- [x] **Step 2:** copy the committed state of the engine, not its working tree:
 
 ```bash
 git -C /Users/erik/Code/prusawire-interactive-manual archive 9d65b66 \
@@ -84,13 +86,13 @@ rm tools/chapters/*.cjs tests/chapters.test.cjs
 diff -r tools/teardown /Users/erik/Code/prusawire-interactive-manual/tools/teardown   # expect no output
 ```
 
-- [ ] **Step 3: failing test.** in `tests/repo-config.test.cjs` rename the last test to `this repository keeps the STEP export in source/ as a Git LFS pointer`, expect `tracked` to equal `['source/PositronV3.2.2_2026-01-26.step']`, and set `SOURCE_FILE` to `'source/Positron Example_Model.step'`. run `node --test tests/repo-config.test.cjs`: that test fails, because `source/` is not tracked
-- [ ] **Step 4:** `git add source`. run it again: passes
-- [ ] **Step 5:** rename. `package.json`: name `positron32-interactive-manual`, description `Interactive 3D assembly manual for the Positron V3.2, built from the Positron CAD assembly.`, the `step` script reads `source/PositronV3.2.2_2026-01-26.step`, and the contributors entry adds `Erik (erikbuild): Prusawire interactive manual, which this project is copied from`. `pyproject.toml`: name `positron32-interactive-manual-tools`, description `STEP reader for the Positron interactive manual build`. `.env.example`: the header names this project. `tests/part-source.test.cjs`: the fixture path becomes `['Printer', 'Base Unit Electronics:1', 'PV3 Mainboard:1', '=>[0:1:1:638]']` and the expected name `PV3 Mainboard`
-- [ ] **Step 6:** write `CREDITS.md` (the chain: Positron CAD CC BY-SA 4.0 by the Positron Team and LDO, the Trident manual by Mairis Skuja, the Prusawire interactive manual at `9d65b66`, teardown, three.js, meshoptimizer, cadquery-ocp, and that LDO's guides are cited and linked, not copied), `AGENTS.md` (what the code does not say, modelled on the Prusawire one: `source/` in LFS, chapters pinned by names and counts, `tools/teardown/` vendored, which files are adapted copies of which commit, the guide is the reference, `.claude/` not in git) and `docs/CHANGELOG.md` (heading `# changelog`)
-- [ ] **Step 7:** toolchain: `npm ci --ignore-scripts`, `npm run setup`, `make install-hooks`. Erik copies `npmrc.template` to `.npmrc` himself: `make preflight` fails on the npm pin audit until he does
-- [ ] **Step 8: verify.** `node --test tests/catalog.test.cjs tests/part-source.test.cjs tests/snap.test.cjs tests/repo-config.test.cjs tests/publish-pages.test.cjs tests/step.test.cjs tests/browser.test.cjs` passes
-- [ ] **Step 9:** commit `chore: import the interactive manual code from the prusawire project`
+- [x] **Step 3: failing test.** in `tests/repo-config.test.cjs` rename the last test to `this repository keeps the STEP export in source/ as a Git LFS pointer`, expect `tracked` to equal `['source/PositronV3.2.2_2026-01-26.step']`, and set `SOURCE_FILE` to `'source/Positron Example_Model.step'`. run `node --test tests/repo-config.test.cjs`: that test fails, because `source/` is not tracked
+- [x] **Step 4:** `git add source`. run it again: passes
+- [x] **Step 5:** rename. `package.json`: name `positron32-interactive-manual`, description `Interactive 3D assembly manual for the Positron V3.2, built from the Positron CAD assembly.`, the `step` script reads `source/PositronV3.2.2_2026-01-26.step`, and the contributors entry adds `Erik (erikbuild): Prusawire interactive manual, which this project is copied from`. `pyproject.toml`: name `positron32-interactive-manual-tools`, description `STEP reader for the Positron interactive manual build`. `.env.example`: the header names this project. `tests/part-source.test.cjs`: the fixture path becomes `['Printer', 'Base Unit Electronics:1', 'PV3 Mainboard:1', '=>[0:1:1:638]']` and the expected name `PV3 Mainboard`
+- [x] **Step 6:** write `CREDITS.md` (the chain: Positron CAD CC BY-SA 4.0 by the Positron Team and LDO, the Trident manual by Mairis Skuja, the Prusawire interactive manual at `9d65b66`, teardown, three.js, meshoptimizer, cadquery-ocp, and that LDO's guides are cited and linked, not copied), `AGENTS.md` (what the code does not say, modelled on the Prusawire one: `source/` in LFS, chapters pinned by names and counts, `tools/teardown/` vendored, which files are adapted copies of which commit, the guide is the reference, `.claude/` not in git) and `docs/CHANGELOG.md` (heading `# changelog`)
+- [x] **Step 7:** toolchain: `npm ci --ignore-scripts`, `npm run setup`, `make install-hooks`. Erik copies `npmrc.template` to `.npmrc` himself: `make preflight` fails on the npm pin audit until he does
+- [x] **Step 8: verify.** `node --test tests/catalog.test.cjs tests/part-source.test.cjs tests/snap.test.cjs tests/repo-config.test.cjs tests/publish-pages.test.cjs tests/step.test.cjs tests/browser.test.cjs` passes
+- [x] **Step 9:** commit `chore: import the interactive manual code from the prusawire project`
 
 ## Task 2: read the CAD
 
@@ -101,7 +103,7 @@ diff -r tools/teardown /Users/erik/Code/prusawire-interactive-manual/tools/teard
 **Interfaces:**
 - Produces: `repaired(name: str) -> str` in `tools/step/names.py`. `tree(assembly, {depth, collapse}) -> string[]` exported by `tools/tree.cjs`. `build/assembly.json` and `build/tree.txt`
 
-- [ ] **Step 1: failing tests** in `tests/step.test.cjs`, calling `repaired` through `.venv/bin/python -c`:
+- [x] **Step 1: failing tests** in `tests/step.test.cjs`, calling `repaired` through `.venv/bin/python -c`:
 
 ```js
 test('a component name whose Chinese text was exported as mis-read GBK bytes is repaired', ...)
@@ -112,19 +114,19 @@ test('a name with accented Latin letters or correct Chinese text is left alone',
 //   'Düse', 'Ø5 shaft ±0.1°', '顶杆堵头', 'M3x8 SHCS' come back unchanged
 ```
 
-- [ ] **Step 2:** run: fail, `names` does not exist
-- [ ] **Step 3:** implement `repaired`. rule: each run of two or more characters in U+00A1 to U+00FE with an even length is read as GB2312 bytes (`run.encode('latin-1').decode('gb2312')`). a run that does not decode stays as it is. `convert_ocp.py`: `name_of` returns `repaired(...)`
-- [ ] **Step 4:** run: pass
-- [ ] **Step 5: failing test** `tests/tree.test.cjs` on `tests/fixtures/assembly.cjs`:
+- [x] **Step 2:** run: fail, `names` does not exist
+- [x] **Step 3:** implement `repaired`. rule: each run of two or more characters in U+00A1 to U+00FE with an even length is read as GB2312 bytes (`run.encode('latin-1').decode('gb2312')`). a run that does not decode stays as it is. `convert_ocp.py`: `name_of` returns `repaired(...)`
+- [x] **Step 4:** run: pass
+- [x] **Step 5: failing test** `tests/tree.test.cjs` on `tests/fixtures/assembly.cjs`:
 
 ```js
 assert.deepEqual(tree(assembly(), {depth: 2}), ['Printer  [5]', '  Frame:1  [2]', '    plate  x1', '    bracket  x1', '  Hardware:1  [2]', '    M3x10 SHCS  x2', '  Tools:1  [1]', '    wedge  x1']);
 assert.deepEqual(tree(assembly(), {depth: 2, collapse: /Hardware/}), [..., '  Hardware:1  [2 solids]', ...]);   // a collapsed branch is one line
 ```
 
-- [ ] **Step 6:** implement `tools/tree.cjs`: branches to `depth`, leaves grouped by name without their copy number (`:1`, ` (2)`, ` v3`, `.step`), a branch matching `collapse` as one line. run as a script it reads `build/assembly.json` and prints with depth 4 and collapse `/PCB|Mainboard/`. script `"tree": "node tools/tree.cjs > build/tree.txt"`
-- [ ] **Step 7:** `npm run step` (about 100 seconds), `npm run tree`
-- [ ] **Step 8: test on the real CAD** in `tests/chapters.test.cjs` (throws `build/assembly.json is missing: run \`npm run step\` first` without it):
+- [x] **Step 6:** implement `tools/tree.cjs`: branches to `depth`, leaves grouped by name without their copy number (`:1`, ` (2)`, ` v3`, `.step`), a branch matching `collapse` as one line. run as a script it reads `build/assembly.json` and prints with depth 4 and collapse `/PCB|Mainboard/`. script `"tree": "node tools/tree.cjs > build/tree.txt"`
+- [x] **Step 7:** `npm run step` (about 100 seconds), `npm run tree`
+- [x] **Step 8: test on the real CAD** in `tests/chapters.test.cjs` (throws `build/assembly.json is missing: run \`npm run step\` first` without it):
 
 ```js
 test('the CAD is the export of 2026-01-26 the chapters are pinned to', () => {
@@ -138,7 +140,7 @@ test('no component name is left in the broken encoding', () => {
 });
 ```
 
-- [ ] **Step 9:** commit `feat: read the positron CAD with its component names repaired`
+- [x] **Step 9:** commit `feat: read the positron CAD with its component names repaired`
 
 ## Task 3: a step cites its guide step
 
@@ -173,7 +175,7 @@ module.exports = [
   - `${file}: step ${id}: guide ${number}, ${sectionTitle} has ${count} steps, not a step ${n}`
 - `build/model.json` gains `guides`, and its `source` is `Positron V3.2.2 CAD assembly, Positron 3D and LDO (CC BY-SA 4.0)`
 
-- [ ] **Step 1: failing tests** in `tests/catalog.test.cjs`. the fixture guides are `Frame` (guide 1, one section `Installation` with 2 steps) and `Hardware` (guide 2, sections `Parts to Print` 1 and `Installation` 3). the fixture chapters cite `guideSection: 1, guideSteps: [1]` and `guideSection: 2, guideSteps: [2, 3]`:
+- [x] **Step 1: failing tests** in `tests/catalog.test.cjs`. the fixture guides are `Frame` (guide 1, one section `Installation` with 2 steps) and `Hardware` (guide 2, sections `Parts to Print` 1 and `Installation` 3). the fixture chapters cite `guideSection: 1, guideSteps: [1]` and `guideSection: 2, guideSteps: [2, 3]`:
 
 ```js
 test('chapters load in file order and tag their steps with the chapter title', ...)   // now: steps.map(s => [s.chapter, s.id, s.guideSection, s.guideSteps]) deepEqual [['Frame', 'frame-bracket', 1, [1]], ['Hardware', 'hardware-screws', 2, [2, 3]]]
@@ -182,11 +184,11 @@ test('a chapter whose title is no guide is refused by name', ...)               
 test('a step that cites a step its guide does not have is refused', ...)              // fixtures/miscited: /01-miscited\.cjs: step frame-bracket: guide 1, Installation has 2 steps, not a step 3/
 ```
 
-- [ ] **Step 2:** run: the four fail
-- [ ] **Step 3:** implement in the loader of `tools/catalog.cjs`. in `tools/build-data.cjs` remove the `pages` check, take `guides` from the catalog and write it into the model with the new `source`. update the header comment of `catalog.cjs` to name LDO's guides
-- [ ] **Step 4:** `tests/snap.test.cjs`: the fixture step carries `guideSection: 1, guideSteps: [1]` in place of `pages: [1]`
-- [ ] **Step 5:** run `node --test tests/catalog.test.cjs tests/snap.test.cjs`: pass
-- [ ] **Step 6:** commit `feat: cite the guide step each step is based on`
+- [x] **Step 2:** run: the four fail
+- [x] **Step 3:** implement in the loader of `tools/catalog.cjs`. in `tools/build-data.cjs` remove the `pages` check, take `guides` from the catalog and write it into the model with the new `source`. update the header comment of `catalog.cjs` to name LDO's guides
+- [x] **Step 4:** `tests/snap.test.cjs`: the fixture step carries `guideSection: 1, guideSteps: [1]` in place of `pages: [1]`
+- [x] **Step 5:** run `node --test tests/catalog.test.cjs tests/snap.test.cjs`: pass
+- [x] **Step 6:** commit `feat: cite the guide step each step is based on`
 
 ## Task 4: account for every CAD instance
 
@@ -196,7 +198,7 @@ test('a step that cites a step its guide does not have is refused', ...)        
 **Interfaces:**
 - Produces: helper `leaveOut(inst, reason)`: `inst` is an instance index or a list, as `add` takes. it records instances the manual deliberately does not draw. `catalog()` also returns `leftOut: [{inst, reason}]` and `unaccounted: number[]` (instances in no part and not left out). `build-data.cjs` writes `<BUILD_OUT>/accounting.json`: `{instances, drawn, leftOut: [{path, reason}], unaccounted: [path]}`, paths joined with `/`, and logs the three counts. the build does not stop on unaccounted instances: `tests/coverage.test.cjs` does (task 7)
 
-- [ ] **Step 1: failing tests:**
+- [x] **Step 1: failing tests:**
 
 ```js
 test('leaveOut records instances the manual does not draw, with the reason', ...)        // leaveOut(WEDGE, 'a tool, not part of the printer') -> catalog().leftOut deepEqual [{inst: WEDGE, reason: 'a tool, not part of the printer'}]
@@ -205,10 +207,10 @@ test('leaveOut refuses a reason that says nothing', ...)                        
 test('the loader reports the instances no chapter accounts for', ...)                    // only: ['01'] -> unaccounted deepEqual [SCREW_IN_BRACKET, SCREW_IN_PLATE, WEDGE]. all chapters -> []
 ```
 
-- [ ] **Step 2:** run: fail
-- [ ] **Step 3:** implement. the fixture chapter `02-hardware.cjs` leaves the wedge out (`leaveOut(pick(/wedge/, 1), 'a tool, not part of the printer')`), so the fixture chapters together account for all five instances
-- [ ] **Step 4:** run: pass
-- [ ] **Step 5:** commit `feat: account for every CAD instance, drawn or left out`
+- [x] **Step 2:** run: fail
+- [x] **Step 3:** implement. the fixture chapter `02-hardware.cjs` leaves the wedge out (`leaveOut(pick(/wedge/, 1), 'a tool, not part of the printer')`), so the fixture chapters together account for all five instances
+- [x] **Step 4:** run: pass
+- [x] **Step 5:** commit `feat: account for every CAD instance, drawn or left out`
 
 ## Task 5: hardware names and part kinds
 
@@ -229,15 +231,15 @@ const kinds = {
 };
 ```
 
-- [ ] **Step 1: failing tests** in `tests/hardware-names.test.cjs`, one table each:
+- [x] **Step 1: failing tests** in `tests/hardware-names.test.cjs`, one table each:
   - hardware: `M2.5x6 FHCS v2 (4).step:1`, `Heatset Insert, Brass, M2.5x4x3 v1 (29).step:1`, `M3 Threaded Insert v1:1`, `M3 Roll-in T-Nut:3`, `M3x4.7x12 Standoff, Steel v4:1`, `693-ZZ (2):1`, `MF148ZZ:1`, `Spring 1x8x10:1`, `Thumbscrew M3x12:1`, `M3*5 Threaded Dowel GB878 v1:1`, `Washer 5*3*0.5 (4):1`, `Idler φ9*17*5mm [CNC] v3 (4):1`, `Molded spur gear 27 teeth v1 (2):1`, `M4 Nut v1 (3).step:1`, `M3 Nylock v1:1`, `M3x3 Disc Head Screw (10x0.8mm).step:1`
   - not hardware: `Extruder Main Body [3DP]:1`, `Rear Idler Tensioner Block [3DP] v6.step:1`, `Z Top Idler Block [CNC]:1`, `Base Plate [CNC]:1`, `AB Motor Plate [CNC] v6.step:1`, `1030 extruded aluminum.step:1`, `Side Panel Front Left:1`, `=>[0:1:1:114]`
   - bought-in: paths through `PV3 Mainboard:1`, `Touch Panel PCB Flat Top:1`, `PV3 Toolhead PCB V1.4_20230511 v1.step:1`, `Z Carriage PCB V1.4:1`, `LDO-42STH20-1004ASH v1.step:1`, `5015 Blower Fan v5.step:1`, `2510 Axial Fan:1`, `Hotend Assembly（热端装配体） v8.step:1`, `MGN12C-235:1`, `Linear Rail MGW9C:1`, `ECAS:1`, `Endstop:1`
   - not bought-in: `Extruder:1/Extruder Printed:1/Extruder Main Body [3DP]:1`, `Base Unit Assembly:1/Base Plate:1/Base Plate [CNC]:1`
-- [ ] **Step 2:** run: fail
-- [ ] **Step 3:** implement. starting patterns, to be tuned until the tables pass and `npm run build:hardware` leaves every `[3DP]` solid and every plate untouched: hardware `/Heat ?set|Threaded Insert|SHCS|BHCS|FHCS|Wafer Head|Disc Head|Self-tapping|Thumb ?screw|T-Nut|\bNut\b|Nylock|Washer|Standoff|Dowel|Spring|Shaft|Idler|Pulley|Gear|\d-?ZZ|Ball Bearing|^M\d(\.\d)?x\d/i` and not `/\[3DP\]|Block|Plate\b/i`. bought-in `/PCB|Mainboard|Display|CM4|Blower Fan|Axial Fan|Hotend Assembly|ECAS|Endstop|LDO-\d\dSTH|MGN\d|MGW9|Linear Rail/`
-- [ ] **Step 4:** run: pass. `npm run build:hardware` prints the mesh count and the triangles before and after: record both in the commit body
-- [ ] **Step 5:** commit `feat: simplify the positron's hardware and bought-in assemblies`
+- [x] **Step 2:** run: fail
+- [x] **Step 3:** implement. starting patterns, to be tuned until the tables pass and `npm run build:hardware` leaves every `[3DP]` solid and every plate untouched: hardware `/Heat ?set|Threaded Insert|SHCS|BHCS|FHCS|Wafer Head|Disc Head|Self-tapping|Thumb ?screw|T-Nut|\bNut\b|Nylock|Washer|Standoff|Dowel|Spring|Shaft|Idler|Pulley|Gear|\d-?ZZ|Ball Bearing|^M\d(\.\d)?x\d/i` and not `/\[3DP\]|Block|Plate\b/i`. bought-in `/PCB|Mainboard|Display|CM4|Blower Fan|Axial Fan|Hotend Assembly|ECAS|Endstop|LDO-\d\dSTH|MGN\d|MGW9|Linear Rail/`
+- [x] **Step 4:** run: pass. `npm run build:hardware` prints the mesh count and the triangles before and after: record both in the commit body
+- [x] **Step 5:** commit `feat: simplify the positron's hardware and bought-in assemblies`
 
 ## Task 6: the guide text for chapter authors
 
@@ -249,11 +251,11 @@ const kinds = {
 - Produces: `outline(html) -> [{title, steps: [stepTitle]}]`, `text(html) -> string` (the page as lines, each picture as a line `[picture <address>]`), `download(guides, dir) -> Promise` writing `<dir>/NN.html`, `<dir>/NN.txt` and `<dir>/pictures/NN/<file name>`. `npm run guide` downloads the guides of `tools/guides.cjs` into `build/guide/`, prints one line per guide section (`guide 2, Installation: 14 steps, expected 14`) and exits 1 when a count differs
 - facts about LDO's pages the parser relies on: with the tags removed, the contents list reads `1. Parts to Print(2 steps)`, and every step is its title on one line followed by `Step N of M in this section`. a picture is an `<img>` whose `src` is `/_next/image?url=<address, URL-encoded>&w=…`, or the address itself. addresses contain spaces: encode them before fetching
 
-- [ ] **Step 1: failing unit tests** on a page written for the test in LDO's structure (two sections, three steps, two pictures, one through `/_next/image`): `outline` returns the two sections with their step titles, and `text` holds both picture lines with decoded addresses
-- [ ] **Step 2: failing integration test:** a local HTTP server (as `tests/browser.test.cjs` builds one) serves that page and one picture. `download` writes the three kinds of file, and reports the section whose count differs from the guide record passed in
-- [ ] **Step 3:** run: fail. implement with Node's `fetch`. run: pass
-- [ ] **Step 4:** `npm run guide`: ten guides, every section as expected. the text and the 254 pictures are in `build/guide/`
-- [ ] **Step 5:** commit `feat: fetch the LDO guides and check their step counts`
+- [x] **Step 1: failing unit tests** on a page written for the test in LDO's structure (two sections, three steps, two pictures, one through `/_next/image`): `outline` returns the two sections with their step titles, and `text` holds both picture lines with decoded addresses
+- [x] **Step 2: failing integration test:** a local HTTP server (as `tests/browser.test.cjs` builds one) serves that page and one picture. `download` writes the three kinds of file, and reports the section whose count differs from the guide record passed in
+- [x] **Step 3:** run: fail. implement with Node's `fetch`. run: pass
+- [x] **Step 4:** `npm run guide`: ten guides, every section as expected. the text and the 254 pictures are in `build/guide/`
+- [x] **Step 5:** commit `feat: fetch the LDO guides and check their step counts`
 
 ## the chapter loop
 
@@ -298,8 +300,8 @@ the smallest chapter, written first so that every tool runs once.
 
 **Chapter facts:** guide 7. CAD `Spool Holders:1`: two holders, each three printed bodies named alike (parts A and C accent, B primary: tell them apart by `meshVolume`, never by list order) and two `605-ZZ`. the guide's M3x10 FHCS are not in the CAD: `extras`, and an entry under "CAD vs guide". all steps are bench steps. the holders stand beside the printer in the CAD and are carried there in task 16.
 
-- [ ] **Step 1:** rewrite `tests/model.test.cjs` for this manual, keeping its invariants: step ids unique, every step has section, title and text, every part kind is in `kinds`, a part joins no earlier than its parent, a step hides only joined parts. replace the two contents tests with `every step cites a section and steps its chapter's guide has` (against `model.guides`). remove the ADXL test and the finale test
-- [ ] **Step 2: failing whole-manual tests** in `tests/coverage.test.cjs` (reads `build/model.json`, `build/accounting.json`, `tools/guides.cjs`):
+- [x] **Step 1:** rewrite `tests/model.test.cjs` for this manual, keeping its invariants: step ids unique, every step has section, title and text, every part kind is in `kinds`, a part joins no earlier than its parent, a step hides only joined parts. replace the two contents tests with `every step cites a section and steps its chapter's guide has` (against `model.guides`). remove the ADXL test and the finale test
+- [x] **Step 2: failing whole-manual tests** in `tests/coverage.test.cjs` (reads `build/model.json`, `build/accounting.json`, `tools/guides.cjs`):
 
 ```js
 test('the chapters are LDO\'s ten guides, in LDO\'s order', ...)
@@ -309,12 +311,12 @@ test('every part built on the bench is carried onto the printer by a later step'
 test('the finale is the step that completes the printer', ...)                                  // exactly one finale, id 'final-complete'
 ```
 
-- [ ] **Step 3: failing e2e test** in `tests/e2e.test.cjs`: `a step names the guide step it comes from and links to the guide's section`. for the first step of the model: `#step-source` reads `LDO guide ${number}, ${sectionTitle}, step ${n}` (`steps ${first}–${last}` for several) and its link is `${url}#section-${guideSection}`
-- [ ] **Step 4:** `src/app.js`: remove `MANUAL_URL`, add `const GUIDES = new Map(MODEL.guides.map(g => [g.chapter, g]))`, and write the source line from it
-- [ ] **Step 5:** run the chapter loop for chapter 07
-- [ ] **Step 6:** write `docs/writing-a-chapter.md` from the Prusawire one: this model's landmarks (where the base, the Z column, the front and the left are, in mm), the chapter table with id prefixes (`ext-`, `zcol-`, `zdrv-`, `vh-`, `touch-`, `th-`, `spool-`, `base-`, `final-`, `fold-`), the helpers with `leaveOut`, the step fields with `guideSection` and `guideSteps`, the kinds, the check commands
-- [ ] **Step 7:** the gate of the chapter loop passes
-- [ ] **Step 8:** commit `feat: add chapter 07, spool holder, and the guide reference on the page`
+- [x] **Step 3: failing e2e test** in `tests/e2e.test.cjs`: `a step names the guide step it comes from and links to the guide's section`. for the first step of the model: `#step-source` reads `LDO guide ${number}, ${sectionTitle}, step ${n}` (`steps ${first}–${last}` for several) and its link is `${url}#section-${guideSection}`
+- [x] **Step 4:** `src/app.js`: remove `MANUAL_URL`, add `const GUIDES = new Map(MODEL.guides.map(g => [g.chapter, g]))`, and write the source line from it
+- [x] **Step 5:** run the chapter loop for chapter 07
+- [x] **Step 6:** write `docs/writing-a-chapter.md` from the Prusawire one: this model's landmarks (where the base, the Z column, the front and the left are, in mm), the chapter table with id prefixes (`ext-`, `zcol-`, `zdrv-`, `vh-`, `touch-`, `th-`, `spool-`, `base-`, `final-`, `fold-`), the helpers with `leaveOut`, the step fields with `guideSection` and `guideSteps`, the kinds, the check commands
+- [x] **Step 7:** the gate of the chapter loop passes
+- [x] **Step 8:** commit `feat: add chapter 07, spool holder, and the guide reference on the page`
 
 ## Task 8: the page is the Positron's
 
@@ -324,11 +326,11 @@ test('the finale is the step that completes the printer', ...)                  
 **Interfaces:**
 - Produces: page title `Positron V3.2 Interactive Manual`. storage key `positron-v3-2-manual-v1`. export file names start `positron-v3-2-`. `REPO_URL` and `CANONICAL` in `tools/build-page.cjs` are empty strings
 
-- [ ] **Step 1: failing e2e tests:** the title assertion reads `Positron V3.2 Interactive Manual`. new: `an address that names no step opens the start page` (`#no-such-step`: mode `explore`, no page error). new: `the page links to LDO's guides and credits the CAD` (the about box holds links to `https://ldomotion.com/guides`, `https://github.com/Positron3D/Positron` and `https://wiki.positron3d.com`, and no text matches `/Prusawire/`)
-- [ ] **Step 2:** run: fail
-- [ ] **Step 3:** `src/page.html`: title, description, brand line (`Positron V3.2`, `Interactive Manual`, `Beta`), the explore text (a companion to LDO's assembly guides. CAD V3.2.2, export of 2026-01-26), the notice (`LDO's guide is the reference.` with the link, `Where the two differ, follow the guide.`), credits (the Positron Team and LDO, CAD under CC BY-SA 4.0. built on the Prusawire interactive manual, which is built on the VORON Trident R2 interactive manual by Mairis Skuja, Iconic FAB. teardown), help (the Positron 3D Discord and the wiki), the hint line (`from the extruder to the folded printer`), the canvas label. `src/app.js`: header comment, `PREF_KEY`, export names, captions and the SVG title (`PROJECTED FROM THE POSITRON CAD (CC BY-SA 4.0)`), `standoff` and `spring` added to the steel-tinted kinds, `EXPLORE_VIEW` set to an angle that shows the base and the Z column. `tools/build-page.cjs`: the page comment, both addresses empty. `tools/record-social.mjs`: titles and file names
-- [ ] **Step 4:** `npm run build`, run the e2e tests named in the chapter gate plus the three above: pass. `grep -ri prusawire src tools/build-*.cjs tools/record-social.mjs` finds only the credit lines
-- [ ] **Step 5:** commit `feat: name the page, its links and its credits for the positron`
+- [x] **Step 1: failing e2e tests:** the title assertion reads `Positron V3.2 Interactive Manual`. new: `an address that names no step opens the start page` (`#no-such-step`: mode `explore`, no page error). new: `the page links to LDO's guides and credits the CAD` (the about box holds links to `https://ldomotion.com/guides`, `https://github.com/Positron3D/Positron` and `https://wiki.positron3d.com`, and no text matches `/Prusawire/`)
+- [x] **Step 2:** run: fail
+- [x] **Step 3:** `src/page.html`: title, description, brand line (`Positron V3.2`, `Interactive Manual`, `Beta`), the explore text (a companion to LDO's assembly guides. CAD V3.2.2, export of 2026-01-26), the notice (`LDO's guide is the reference.` with the link, `Where the two differ, follow the guide.`), credits (the Positron Team and LDO, CAD under CC BY-SA 4.0. built on the Prusawire interactive manual, which is built on the VORON Trident R2 interactive manual by Mairis Skuja, Iconic FAB. teardown), help (the Positron 3D Discord and the wiki), the hint line (`from the extruder to the folded printer`), the canvas label. `src/app.js`: header comment, `PREF_KEY`, export names, captions and the SVG title (`PROJECTED FROM THE POSITRON CAD (CC BY-SA 4.0)`), `standoff` and `spring` added to the steel-tinted kinds, `EXPLORE_VIEW` set to an angle that shows the base and the Z column. `tools/build-page.cjs`: the page comment, both addresses empty. `tools/record-social.mjs`: titles and file names
+- [x] **Step 4:** `npm run build`, run the e2e tests named in the chapter gate plus the three above: pass. `grep -ri prusawire src tools/build-*.cjs tools/record-social.mjs` finds only the credit lines
+- [x] **Step 5:** commit `feat: name the page, its links and its credits for the positron`
 
 ## the bench chapters and the base plate
 
@@ -345,8 +347,8 @@ tasks 9 to 15 each run the chapter loop. their facts come from names in the prod
 - publishes: `assemblies.extruder`
 - to settle: the extruder is probably Extruder V2 in its thumb screw form (the public repository has `extruder_v2_main_body_m3thumbscrew`). guide 1 documents the kit's first extruder. draw the CAD in guide 1's steps, note each difference (screw sizes, inserts, the motor plate with the Z endstop), cite the wiki's Extruder V2 page in a note. guide step 4 (check the filament path) is a step without movers. all steps are bench steps
 
-- [ ] **Step 1:** run the chapter loop
-- [ ] **Step 2:** commit `feat: add chapter 01, extruder`
+- [x] **Step 1:** run the chapter loop
+- [x] **Step 2:** commit `feat: add chapter 01, extruder`
 
 ## Task 10: chapter 04, bed V holder
 
@@ -359,8 +361,8 @@ tasks 9 to 15 each run the chapter loop. their facts come from names in the prod
 - publishes: `assemblies.vHolder`
 - to settle: the guide says the standoffs arrive pre-assembled. the CAD has four retainer ring solids for two rings: look at them before naming parts. all steps are bench steps
 
-- [ ] **Step 1:** run the chapter loop
-- [ ] **Step 2:** commit `feat: add chapter 04, bed V holder`
+- [x] **Step 1:** run the chapter loop
+- [x] **Step 2:** commit `feat: add chapter 04, bed V holder`
 
 ## Task 11: chapter 03, Z drive
 
@@ -373,8 +375,8 @@ tasks 9 to 15 each run the chapter loop. their facts come from names in the prod
 - publishes: `assemblies.zDrive`
 - to settle: guide step 1 is a diagram: a step without movers that frames the finished drive. the belt is not in the CAD. `Z Drive Main Body [3DP]` is three solids and `Z Drive Outer Housing [3DP]` two: one part each unless a solid is a printed-in support, which is left out. all steps are bench steps
 
-- [ ] **Step 1:** run the chapter loop
-- [ ] **Step 2:** commit `feat: add chapter 03, Z drive`
+- [x] **Step 1:** run the chapter loop
+- [x] **Step 2:** commit `feat: add chapter 03, Z drive`
 
 ## Task 12: chapter 05, touch panel
 
@@ -387,8 +389,8 @@ tasks 9 to 15 each run the chapter loop. their facts come from names in the prod
 - publishes: `assemblies.touchPanel`
 - to settle: the board is one part of 3,338 solids. the Wi-Fi antenna and the SD card are `extras`. the CAD has M2.5x6 BHCS where the guide says FHCS. all steps are bench steps. the panel stands beside the printer in the CAD and is carried there in task 16
 
-- [ ] **Step 1:** run the chapter loop
-- [ ] **Step 2:** commit `feat: add chapter 05, touch panel`
+- [x] **Step 1:** run the chapter loop
+- [x] **Step 2:** commit `feat: add chapter 05, touch panel`
 
 ## Task 13: chapter 06, toolhead
 
@@ -401,8 +403,8 @@ tasks 9 to 15 each run the chapter loop. their facts come from names in the prod
 - publishes: `assemblies.toolhead`
 - to settle: the hotend arrives assembled: one part, kind `toolhead`. the fan and its screws move in guide step 2. all steps are bench steps. the rest of `Toolhead Assembly:1` belongs to task 16
 
-- [ ] **Step 1:** run the chapter loop
-- [ ] **Step 2:** commit `feat: add chapter 06, toolhead`
+- [x] **Step 1:** run the chapter loop
+- [x] **Step 2:** commit `feat: add chapter 06, toolhead`
 
 ## Task 14: chapter 02, Z column
 
@@ -415,8 +417,8 @@ tasks 9 to 15 each run the chapter loop. their facts come from names in the prod
 - publishes: `assemblies.zColumn`, which includes the roots of `assemblies.extruder`
 - to settle: the largest bench chapter. the extruder is carried on in guide step 13 with movers marked `again`, in a bench step. `Steve Idler Latch v32` stands where the guide's tension arm does. `Lip Spool Holder:1`, `z_endstop_shim` and its M3x16 SHCS are in no guide: they appear in place in the step that completes the column, each with a note, and go on the findings list. the bed cable guide, the Z top stopper, the alignment jigs and the edge connector tool are not in the CAD by name: look at the unnamed bodies first. the thumb screw the guide uses as a locator in step 6 is installed in chapter 09
 
-- [ ] **Step 1:** run the chapter loop
-- [ ] **Step 2:** commit `feat: add chapter 02, Z column`
+- [x] **Step 1:** run the chapter loop
+- [x] **Step 2:** commit `feat: add chapter 02, Z column`
 
 ## Task 15: chapter 08, base plate
 
@@ -429,8 +431,8 @@ tasks 9 to 15 each run the chapter loop. their facts come from names in the prod
 - publishes: nothing: this is the printer
 - to settle: 28 guide steps. the base plate is the first mover of the chapter, and no step is a bench step except those that prepare a part off the plate (the motors in guide step 3, the front bumper in 9, the side panels in 12, the tensioner block in 19). the Z drive is carried on in guide step 7 with `again`. the mainboard and the switch board are one part each. wiring (guide step 8), the light guide strips and the power switch are steps without movers or `extras`
 
-- [ ] **Step 1:** run the chapter loop
-- [ ] **Step 2:** commit `feat: add chapter 08, base plate`
+- [x] **Step 1:** run the chapter loop
+- [x] **Step 2:** commit `feat: add chapter 08, base plate`
 
 ## Task 16: chapter 09, final assembly
 
@@ -440,9 +442,9 @@ tasks 9 to 15 each run the chapter loop. their facts come from names in the prod
 
 **Chapter facts:** guide 9, prefix `final-`. it carries on, with `again` movers in steps without `bench`: the Z column (guide step 1, with `M6x23 Thumb Screw [CNC]`), the toolhead (step 12), the bed V holder (step 14, with `Thumbscrew M6x17 [CNC]` and `Glass Bed:1`, kind `glass` for the glass), and in the completing step the touch panel and the spool holders, which stand beside the printer. it installs the right joint plate (step 2), the extruder motor with the planetary gears and cover (step 3), the zip tie anchor (step 4), `Bearing Stack - Left:1` and `- Right:1` (step 6), `Toolhead Idler - Left:1` and `- Right:1` (step 7), `MGN9C-227:1` with two standoffs and M3x8 SHCS (step 8), the fan in its housing (step 11), the top plate, bowden guide and their screws (step 12), the toolhead board, its standoffs and cover (step 13). belt routing and tensioning (steps 5, 9, 10) are steps without movers. step 9 hides the hotend, as LDO's picture does. the step for guide steps 15 and 16 has the id `final-complete` and `finale: true`, and its notes carry the guide's two tips in our words.
 
-- [ ] **Step 1: failing e2e test:** `Next from the finale goes on to Folding and the finale stops` (open `#final-complete`, click Next: the address is the first `fold-` step, `#confetti` is empty). it fails until chapter 10 exists: write it now, see it pass in task 17
-- [ ] **Step 2:** run the chapter loop
-- [ ] **Step 3:** commit `feat: add chapter 09, final assembly`
+- [x] **Step 1: failing e2e test:** `Next from the finale goes on to Folding and the finale stops` (open `#final-complete`, click Next: the address is the first `fold-` step, `#confetti` is empty). it fails until chapter 10 exists: write it now, see it pass in task 17
+- [x] **Step 2:** run the chapter loop
+- [x] **Step 3:** commit `feat: add chapter 09, final assembly`
 
 ## Task 17: chapter 10, folding, and the whole-manual gate
 
@@ -451,11 +453,11 @@ tasks 9 to 15 each run the chapter loop. their facts come from names in the prod
 
 **Chapter facts:** guide 10, prefix `fold-`, eleven steps, none moves a part. each has `movers: []` and `focus` on the parts the guide step handles (the extruder, the glass bed, the V holder, the idler latch, the thumb screw, the toolhead and the carriage block, the Z column). a note on the first step says the page does not animate the fold and links to the guide.
 
-- [ ] **Step 1:** run the chapter loop
-- [ ] **Step 2:** `npm run build && npm test`: every suite passes, `tests/coverage.test.cjs` and all of `tests/e2e.test.cjs` included
-- [ ] **Step 3:** size. if `dist/model-*.bin` is larger than 16 MB, the chapters that add a circuit board leave out its components whose box diagonal is under 2 mm (`leaveOut(..., 'board component smaller than 2 mm')`, 4,026 solids in all), and step 2 runs again. record the size before and after in the changelog
-- [ ] **Step 4:** `docs/transcripts/00-whole-model.md` from `build/accounting.json`: the CAD groups, how many instances each chapter draws, every left-out group with its reason. `docs/guide-findings.md`: every "CAD vs guide" entry that is a likely error in the guide, a part the guide does not document, or a question for the Positron team
-- [ ] **Step 5:** commit `feat: add chapter 10, folding, and the whole-model record`
+- [x] **Step 1:** run the chapter loop
+- [x] **Step 2:** `npm run build && npm test`: every suite passes, `tests/coverage.test.cjs` and all of `tests/e2e.test.cjs` included
+- [x] **Step 3:** size. if `dist/model-*.bin` is larger than 16 MB, the chapters that add a circuit board leave out its components whose box diagonal is under 2 mm (`leaveOut(..., 'board component smaller than 2 mm')`, 4,026 solids in all), and step 2 runs again. record the size before and after in the changelog
+- [x] **Step 4:** `docs/transcripts/00-whole-model.md` from `build/accounting.json`: the CAD groups, how many instances each chapter draws, every left-out group with its reason. `docs/guide-findings.md`: every "CAD vs guide" entry that is a likely error in the guide, a part the guide does not document, or a question for the Positron team
+- [x] **Step 5:** commit `feat: add chapter 10, folding, and the whole-model record`
 
 ## Task 18: the documents
 
@@ -463,16 +465,16 @@ tasks 9 to 15 each run the chapter loop. their facts come from names in the prod
 - Create: `README.md`
 - Modify: `AGENTS.md`, `CREDITS.md`, `docs/CHANGELOG.md`, `.env.example`, `SPEC.md` (status line)
 
-- [ ] **Step 1:** `README.md` in the shape of the Prusawire one: what it is, links, commands (with `npm run guide` and `npm run tree`), `source/` in LFS, environment variables, key files, hooks, what the page does, how it is made, licence
-- [ ] **Step 2:** `AGENTS.md`: the shared-memory lines for the decisions of the spec and the measurements of this plan (the export's counts, the conversion time, the model size, the board decision)
-- [ ] **Step 3:** `make preflight` and `npm test` pass
-- [ ] **Step 4:** commit `docs: describe the project, its commands and its decisions`
+- [x] **Step 1:** `README.md` in the shape of the Prusawire one: what it is, links, commands (with `npm run guide` and `npm run tree`), `source/` in LFS, environment variables, key files, hooks, what the page does, how it is made, licence
+- [x] **Step 2:** `AGENTS.md`: the shared-memory lines for the decisions of the spec and the measurements of this plan (the export's counts, the conversion time, the model size, the board decision)
+- [x] **Step 3:** `make preflight` and `npm test` pass
+- [x] **Step 4:** commit `docs: describe the project, its commands and its decisions`
 
 ## Task 19: review
 
-- [ ] **Step 1:** an independent review of the whole branch against `SPEC.md` and this plan, by a reviewer that has not seen the work (the Prusawire project used a second model at high effort)
-- [ ] **Step 2:** every accepted finding is fixed test first, one finding per commit
-- [ ] **Step 3:** walk the whole manual once in a browser: `npm run serve`, every chapter, the exploded view, one export
+- [x] **Step 1:** an independent review of the whole branch against `SPEC.md` and this plan, by a reviewer that has not seen the work (the Prusawire project used a second model at high effort)
+- [x] **Step 2:** every accepted finding is fixed test first, one finding per commit
+- [x] **Step 3:** walk the whole manual once in a browser: `npm run serve`, every chapter, the exploded view, one export
 
 ## Task 20: publish (waits for Erik)
 
