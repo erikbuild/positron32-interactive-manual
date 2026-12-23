@@ -10,6 +10,7 @@
 - manual: chapter 03, Z Drive (LDO guide 3): 18 steps. the supports printed into the main body and the tab under the outer housing are left out
 - manual: chapter 05, Touch Panel (LDO guide 5): 10 steps. the board is one part of 3,344 solids and surface bodies
 - manual: chapter 06, Toolhead (LDO guide 6): 9 steps, drawn as the toolhead sits on the printer, nozzle up
+- manual: chapter 02, Z Column (LDO guide 2): 38 steps. the extruder is carried onto the column. the CAD has the Lip Spool Holder mod where the guide has the Z top stopper, and a Z endstop shim the guide does not have: both are drawn where the CAD has them, with a note
 - page: under every step, the guide, section and step it is based on, linked to that section of LDO's guide
 - records: `docs/transcripts/07-spool-holder.md`, and `docs/writing-a-chapter.md` describes how a chapter is written and checked
 - build: `tests/coverage.test.cjs` checks the whole manual: all ten guides, every installation step cited, every CAD instance accounted for, every bench-built part carried onto the printer, one finale. it passes when the last chapter is written
