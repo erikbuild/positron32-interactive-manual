@@ -1,5 +1,5 @@
-# ABOUTME: Repairs component names whose Chinese text the CAD export wrote in a broken encoding:
-# ABOUTME: GB2312 bytes that arrive as Latin-1 characters ("Z¶èÂÖ" is "Z惰轮").
+# ABOUTME: Repairs component names the CAD export damaged: Chinese text written as GB2312 bytes that
+# ABOUTME: arrive as Latin-1 characters ("Z¶èÂÖ" is "Z惰轮"), and line breaks inside a name.
 import re
 
 # GB2312 writes a character as two bytes from 0xA1 to 0xFE. Read as Latin-1 they are two
@@ -17,6 +17,10 @@ def _decoded(match):
         return run
 
 
+# Line breaks and other control characters, which some names carry at their start.
+_CONTROL = re.compile('[\u0000-\u001f]')
+
+
 def repaired(name):
-    """The name with every run that reads as GB2312 decoded. Anything else stays as it is."""
-    return _RUN.sub(_decoded, name)
+    """The name without control characters and with every run that reads as GB2312 decoded."""
+    return _RUN.sub(_decoded, _CONTROL.sub('', name))

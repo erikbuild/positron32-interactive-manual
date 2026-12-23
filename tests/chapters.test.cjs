@@ -24,3 +24,9 @@ test('no component name is left in the broken encoding', () => {
 
   assert.deepEqual([...new Set(broken.map(i => i.name))], []);
 });
+
+test('no component name holds a line break', () => {
+  const broken = assembly.instances.filter(i => i.path.some(name => /[\u0000-\u001f]/.test(name)));
+
+  assert.deepEqual([...new Set(broken.map(i => JSON.stringify(i.name)))], []);
+});

@@ -77,3 +77,8 @@ test('a component name whose Chinese text was exported as mis-read GBK bytes is 
 test('a name with accented Latin letters or correct Chinese text is left alone', () => {
   for (const name of ['Düse', 'Ø5 shaft ±0.1°', '顶杆堵头', 'M3x8 SHCS']) assert.equal(repaired(name), name);
 });
+
+test('a line break the export left inside a name is dropped', () => {
+  assert.equal(repaired('\nPlanetary_Gear'), 'Planetary_Gear');
+  assert.equal(repaired('Planetary_\r\nGearbox_Cover'), 'Planetary_Gearbox_Cover');
+});
