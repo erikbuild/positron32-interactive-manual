@@ -47,6 +47,9 @@ test('Start building opens the first step, and Next reaches every step in order'
     await page.waitFor(`location.hash === '#${model.steps[i].id}'`, 10000);
     seen.push([await page.evaluate(text('step-title')), await page.evaluate(text('step-section')), await page.evaluate(text('nav-count'))]);
     if (i < model.steps.length - 1) await page.evaluate(`document.getElementById('next').click()`);
+    // Chrome ignores a page's address changes beyond 200 in 10 seconds. A walk through more
+    // steps than that has to stay under the rate, or the address stops following the steps.
+    await sleep(60);
   }
 
   assert.deepEqual(seen, model.steps.map((s, i) => [s.title, s.section, `${i + 1} / ${model.steps.length}`]));
@@ -117,6 +120,23 @@ test('a step names the guide step it comes from and links to the guide\'s sectio
 
   assert.equal(source, `LDO guide ${guide.number}, ${guide.sections[step.guideSection - 1].title}, ${which}`);
   assert.equal(link, `${guide.url}#section-${step.guideSection}`);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('Next from the finale goes on to Folding, and the finale stops', async () => {
+  const finale = model.steps.findIndex(s => s.finale);
+  assert.ok(finale >= 0 && finale < model.steps.length - 1, 'the finale is missing or is the last step');
+  const page = await browser.open(`${site.url}#${model.steps[finale].id}`);
+  await page.waitFor(LOADED);
+  await page.waitFor(`document.getElementById('confetti').children.length > 0`, 10000);
+
+  await page.evaluate(`document.getElementById('next').click()`);
+  await page.waitFor(`location.hash === '#${model.steps[finale + 1].id}'`, 10000);
+
+  assert.equal(model.steps[finale + 1].chapter, 'Folding');
+  assert.equal(await page.evaluate(`document.getElementById('confetti').children.length`), 0);
+  assert.equal(await page.evaluate(`document.getElementById('step-finale').hidden`), true);
   assert.deepEqual(page.errors, []);
   await page.close();
 });
