@@ -103,8 +103,35 @@ test('the page is the Positron\'s: its name, LDO\'s guides as the reference, and
   for (const address of ['https://ldomotion.com/guides', 'https://github.com/Positron3D/Positron', 'https://wiki.positron3d.com/', 'https://github.com/erikbuild/prusawire-interactive-manual']) {
     assert.ok(links.includes(address), `no link to ${address} among ${links.join(', ')}`);
   }
-  assert.doesNotMatch(outsideCredits, /Prusawire|2026\.R1/);
+  // Nothing on the page, its panels included, describes the printer this engine was first written for.
+  assert.doesNotMatch(outsideCredits, /Prusawire|2026\.R1|MK3|MK4|Einsy|RAMbo|NiteHawk|Stealthburner|Switchwire|\[a\]/);
+  assert.match(notice, /not LDO.s documentation/);
+  assert.match(await page.evaluate(`document.getElementById('panel-options').textContent`), /Positron V3\.2\.2/);
   assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('a note with a link stays inside the step card', async () => {
+  const step = model.steps.find(s => (s.notes || []).some(n => n.link));
+  assert.ok(step, 'no step has a note with a link');
+  const page = await browser.open(`${site.url}#${step.id}`);
+  await page.waitFor(LOADED);
+
+  const widths = await page.evaluate(`({text: document.getElementById('step-text').getBoundingClientRect().width, notes: [...document.querySelectorAll('#step-notes .callout')].map(c => Math.max(c.getBoundingClientRect().width, c.scrollWidth))})`);
+
+  assert.ok(widths.notes.length > 0, 'the step shows no note');
+  assert.deepEqual(widths.notes.filter(w => w > widths.text + 1), [], `notes wider than the ${widths.text} px of the step text`);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('a step based on several guide steps names the first and the last', async () => {
+  const step = model.steps.find(s => s.guideSteps.length > 1);
+  assert.ok(step, 'no step cites more than one guide step');
+  const page = await browser.open(`${site.url}#${step.id}`);
+  await page.waitFor(LOADED);
+
+  assert.match(await page.evaluate(text('step-source')), new RegExp(`, steps ${step.guideSteps[0]}–${step.guideSteps.at(-1)}$`));
   await page.close();
 });
 

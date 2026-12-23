@@ -249,7 +249,7 @@ const EXPLORE_PARENT = {};
 const EXPLORE_VIEW = {az: 32, el: 20};
 let explode = 0.7, isolated = null, selected = null, hovered = null;
 let dirty = true;
-// The last step (finale) slowly turns the finished printer until the user takes the camera.
+// The finale step slowly turns the finished printer until the user takes the camera.
 let spinning = false;
 const SPIN_DEG_PER_S = 14;
 const duration = s => {
@@ -349,7 +349,7 @@ function partStyle(p, s) {
   }
   const focus = new Set(mode === 'steps' ? s.focus || [] : []);
   const isFocus = isolated || mode === 'explore' || !s.movers.length && !focus.size || focus.has(p.id) || movers.has(p.id) || bench.has(p.id) || (s.bench && !movers.has(p.id));
-  // As in the official manual: parts added in this step are drawn light blue.
+  // Parts added in this step are drawn light blue.
   if (movers.has(p.id) || (movers.size && ancestors(p.id).some(a => movers.has(a)) && refOf(p.id) === stepIndex)) { ink = T['new-ink'].clone(); face = T['new-fill'].clone(); }
   else if (!isFocus && prefs.context === 'faded') { ink = ink.lerp(T.paper, 0.58); face = face.lerp(T.paper, 0.45); }
   if (p.id === hovered || p.id === selected) ink = T.accent.clone();

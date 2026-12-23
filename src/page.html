@@ -22,7 +22,7 @@
   --ghost: #c3c7cc;
   --new-fill: #d6e4f4;    /* parts added in this step */
   --new-ink: #4a78b0;
-  --pill: #85abda;        /* the manual's hardware labels */
+  --pill: #85abda;        /* hardware labels */
   --pill-ink: #ffffff;
   --shadow: 0 1px 2px rgb(20 30 34 / .05), 0 8px 28px rgb(20 30 34 / .07);
   --display: "Nunito", "Helvetica Neue", Arial, sans-serif;
@@ -132,8 +132,9 @@ button { cursor: pointer; }
 #step-source { margin-top: 14px; font-size: 12px; color: var(--ink-soft); }
 #step-source a, .callout a { color: var(--accent); text-underline-offset: 2px; }
 #step-notes { display: grid; gap: 8px; margin-top: 12px; }
-/* Tips read like the manual's: a red uppercase heading over plain grey text. */
-.callout { padding: 2px 0; display: grid; gap: 2px; font-size: 13px; color: var(--ink-soft); }
+/* Tips: an uppercase heading in the accent colour over plain grey text. */
+.callout { padding: 2px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; font-size: 13px; color: var(--ink-soft); }
+.callout span { overflow-wrap: anywhere; }
 .callout b { font: 700 11px var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
 .callout.warn { border-left: 3px solid var(--warn); padding-left: 10px; }
 .callout.check b { color: var(--new-ink); }
@@ -334,7 +335,7 @@ body[data-mode="explore"] .explore-body { display: block; }
       <div class="slider-row"><label for="explode">Spacing</label><input type="range" id="explode" min="0" max="150" value="70"><output id="explode-val">70%</output></div>
       <button type="button" class="btn primary start" id="start-building">Start building <span aria-hidden="true">→</span></button>
       <p class="hint"><span id="step-total">0</span> steps in <span id="chapter-total">0</span> chapters, from the extruder to the folded printer.</p>
-      <p class="notice"><b>LDO's guide is the reference.</b> This page follows <a href="https://ldomotion.com/guides" target="_blank" rel="noopener">LDO's Positron V3.2 assembly guides</a>. Where the two differ, follow the guide.</p>
+      <p class="notice"><b>LDO's guide is the reference.</b> This page follows <a href="https://ldomotion.com/guides" target="_blank" rel="noopener">LDO's Positron V3.2 assembly guides</a> and is not LDO's documentation. Where the two differ, follow the guide.</p>
       <section class="about" aria-labelledby="about-title">
         <h3 id="about-title">Credits</h3>
         <p>The Positron V3.2 is designed by the <a href="https://positron3d.com" target="_blank" rel="noopener">Positron Team</a> and <a href="https://ldomotion.com" target="_blank" rel="noopener">LDO</a>, from the original Positron V3 by Kralyn.</p>
@@ -375,7 +376,7 @@ body[data-mode="explore"] .explore-body { display: block; }
 
 <section class="panel" id="panel-options" hidden aria-label="Configure">
   <h2>Configure</h2>
-  <p class="lede">Build: the manual's typical build (MK3/MK4 frame, Einsy RAMbo, NiteHawk-SB and Stealthburner), as in the CAD. Counts cover the chapters in this manual so far.</p>
+  <p class="lede">Build: the one the CAD draws, Positron V3.2.2 (export of 2026-01-26). Counts cover all chapters of this manual.</p>
   <div class="row"><div class="lbl">Highlight hardware<small>Brass inserts, steel screws and bearings</small></div><label class="switch"><input type="checkbox" id="opt-highlight"><span></span></label></div>
   <h3>Parts and hardware in these chapters</h3>
   <div id="bom"></div>
@@ -393,7 +394,7 @@ body[data-mode="explore"] .explore-body { display: block; }
   <div class="row"><div class="lbl">Fill printed parts<small>Tint parts by filament colour</small></div><label class="switch"><input type="checkbox" id="opt-fill"><span></span></label></div>
   <div id="swatch-row">
     <div><span>Primary filament</span><div class="swatches" id="sw-primary"></div></div>
-    <div><span>Accent filament ([a] files)</span><div class="swatches" id="sw-accent"></div></div>
+    <div><span>Accent filament</span><div class="swatches" id="sw-accent"></div></div>
   </div>
   <div class="row"><div class="lbl">Line colour<small id="hue-state">Graphite</small></div>
     <div class="hue-row"><input type="range" id="opt-hue" min="0" max="359" value="210" aria-label="Line hue"><button type="button" class="linkbtn" id="hue-reset">Reset</button></div></div>
