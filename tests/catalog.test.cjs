@@ -229,3 +229,14 @@ test('the loader reports what the chapters left out and the instances no chapter
   assert.deepEqual(first.leftOut, []);
   assert.deepEqual(first.unaccounted, [SCREW_IN_BRACKET, SCREW_IN_PLATE, WEDGE]);
 });
+
+test('the part kinds are the Positron\'s, in the order the parts list shows them', () => {
+  const {kinds} = catalog.helpers(assembly());
+
+  assert.deepEqual(Object.keys(kinds), [
+    'plate', 'extrusion', 'primary', 'accent', 'motor', 'motion', 'bearing', 'rail', 'bolt', 'washer', 'insert', 'standoff', 'spring',
+    'tnut', 'nut', 'toolhead', 'bed', 'glass', 'electronics', 'fan', 'panel', 'misc'
+  ]);
+  assert.equal(kinds.plate, 'Machined plates and blocks');
+  assert.equal(kinds.motion, 'Pulleys, idlers and gears');
+});

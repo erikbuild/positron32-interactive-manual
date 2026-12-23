@@ -3,25 +3,21 @@
 //
 // Knurls, threads and belt teeth carry most of the triangles but add little to line art.
 // meshoptimizer (MIT) collapses edges on the welded mesh while keeping every surface within a
-// small distance of the CAD: 0.25% of the part's size, between 0.006 and 0.05 mm. The frame,
-// the extrusions and the printed parts of the Prusawire are not touched (the printable T-nuts,
-// named as nuts in the CAD, are the exception). build-data.cjs reads the result.
+// small distance of the CAD: 0.25% of the part's size, between 0.006 and 0.05 mm. The printed
+// parts, the machined plates and blocks and the extrusion of the Positron are not touched.
+// hardware-names.cjs says which solids are simplified. build-data.cjs reads the result.
 // Usage: node tools/simplify-hardware.cjs
 const fs = require('fs');
 const path = require('path');
 const {MeshoptSimplifier} = require('meshoptimizer');
+const {isHardware, isBoughtIn} = require('./hardware-names.cjs');
 
 const root = path.join(__dirname, '..');
-// Hardware, by the name of the placed part.
-const HARDWARE = /Threaded Insert|SHCS|BHCS|FHCS|STS|^M\dx\d+|T[- ]?Nut|Hex ?nut|Nyloc|Square Nut|16T Belt|Grub_screw|Washer|Shim|PCB_Spacer|Bushing|^F623|^LM\d+L?UU|^GT2|Pulley_Body|_Flange|^Linear Rod|^MGN12 |^MGN12H|Ring Terminal|42STH|36STH|^Rubber Foot|^=>/i;
-// Bought-in assemblies the CAD models down to the component (circuit boards, the power supply,
-// the display, the toolhead, the spools), by a name on their path in the product tree.
-const DETAILED = /Einsy RAMbo|Raspberry P[iI]|Nitehawk|Prusa Black PSU|RepRapDiscount|Prusament Spool|Buck Converter|ECAS|Revo Voron|221-413|Stealthburner CW2|ADXL345|SuperPINDA v1|Banana/;
 
 (async () => {
   await MeshoptSimplifier.ready;
   const asm = JSON.parse(fs.readFileSync(path.join(root, 'build/assembly.json')));
-  const protos = new Set(asm.instances.filter(i => HARDWARE.test(i.name) || DETAILED.test(i.path.join('/'))).map(i => i.proto));
+  const protos = new Set(asm.instances.filter(i => isHardware(i.name) || isBoughtIn(i.path.join('/'))).map(i => i.proto));
   const out = {};
   let before = 0, after = 0;
   for (const id of protos) {

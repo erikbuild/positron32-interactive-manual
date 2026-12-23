@@ -84,12 +84,10 @@ function helpers(asm) {
   const move = (ids, vec, phase = 0, gap = 0.1, start = 0) => [].concat(ids).map((id, n) => ({id, vec, phase, delay: start + n * gap}));
 
   const kinds = {
-    frame: 'Frame', extrusion: 'Extrusions', primary: 'Printed, primary colour', accent: 'Printed, accent colour ([a] files)',
-    motor: 'Motors', motion: 'Pulleys', bearing: 'Bearings', shim: 'Shims', bolt: 'Screws', washer: 'Washers',
-    insert: 'Heat set inserts', tool: 'Printed tools',
-    rail: 'Linear rails', rod: 'Linear rods', belt: 'Belts', tnut: 'T-nuts', nut: 'Nuts',
-    toolhead: 'Toolhead', bed: 'Print bed', electronics: 'Electronics',
-    fan: 'Fans', panel: 'Panels', misc: 'Other'
+    plate: 'Machined plates and blocks', extrusion: 'Extrusion', primary: 'Printed, primary colour', accent: 'Printed, accent colour',
+    motor: 'Motors', motion: 'Pulleys, idlers and gears', bearing: 'Bearings', rail: 'Linear rails',
+    bolt: 'Screws', washer: 'Washers', insert: 'Heat set inserts', standoff: 'Standoffs', spring: 'Springs', tnut: 'T-nuts', nut: 'Nuts',
+    toolhead: 'Hotend', bed: 'Print bed', glass: 'Glass', electronics: 'Electronics', fan: 'Fans', panel: 'Panels', misc: 'Other'
   };
 
   // Sub-assemblies a chapter finishes for a later chapter to carry onto the printer:

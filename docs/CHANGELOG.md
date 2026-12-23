@@ -13,3 +13,5 @@
 everything below is against the Prusawire interactive manual this project is copied from (see `CREDITS.md`).
 
 - chapters: a step names the section and the steps of LDO's guide it is based on (`guideSection`, `guideSteps`), in place of manual pages. `tools/guides.cjs` holds the ten guides with their step counts, and the build refuses a step that cites a step its guide does not have
+- build: `tools/hardware-names.cjs` says which solids the simplifier works on: the Positron's hardware by name, and its bought-in assemblies (circuit boards, motors, fans, the hotend, rails) by their place in the CAD tree. 3,351 meshes go from 2.02 million to 0.63 million triangles. printed parts, machined plates and blocks, the extrusion and the panels keep full detail
+- parts list: the part kinds are the Positron's. machined plates and blocks, standoffs, springs and glass are kinds of their own, and there are no rods, shims, belts or printed tools
