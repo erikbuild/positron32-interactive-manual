@@ -76,6 +76,22 @@ test('a step opens by its address and lists what it installs', async () => {
   await page.close();
 });
 
+test('a step names the guide step it comes from and links to the guide\'s section', async () => {
+  const step = model.steps[0];
+  const guide = model.guides.find(g => g.chapter === step.chapter);
+  const which = step.guideSteps.length > 1 ? `steps ${step.guideSteps[0]}–${step.guideSteps.at(-1)}` : `step ${step.guideSteps[0]}`;
+  const page = await browser.open(`${site.url}#${step.id}`);
+  await page.waitFor(LOADED);
+
+  const source = await page.evaluate(text('step-source'));
+  const link = await page.evaluate(`document.querySelector('#step-source a').href`);
+
+  assert.equal(source, `LDO guide ${guide.number}, ${guide.sections[step.guideSection - 1].title}, ${which}`);
+  assert.equal(link, `${guide.url}#section-${step.guideSection}`);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
 // Parts whose name no other part has: the parts list has a row for each of them alone.
 const namedAlone = model.parts.filter(p => model.parts.filter(q => q.name === p.name).length === 1);
 // Whether the step draws the part, read from the parts list, which greys out what is not drawn.

@@ -24,7 +24,8 @@ const FILAMENTS = [
   {name: 'Blue', hex: '#2f63c9'}, {name: 'Yellow', hex: '#e7b416'}
 ];
 const KIND_LABEL = MODEL.kinds, KIND_ORDER = Object.keys(MODEL.kinds);
-const MANUAL_URL = 'https://github.com/Positron3D/Prusawire/blob/main/Manuals/Prusawire_2026.R1_Assembly_Manual.pdf';
+// LDO's guide each chapter follows: its number, its address and its sections.
+const GUIDES = new Map(MODEL.guides.map(g => [g.chapter, g]));
 
 // ---------- persistent viewer preferences (per browser) ----------
 const PREF_KEY = 'prusawire-2026-r1-manual-v1';
@@ -649,8 +650,9 @@ function renderStepCard() {
   if (s.finale) fin.innerHTML = `<b>Congratulations</b><span>${steps.length} steps · ${new Set(steps.map(st => st.chapter)).size} chapters · ${parts.length.toLocaleString('en')} parts</span>`;
   $('step-text').innerHTML = stepText(s).map(t => `<p>${escapeHtml(t)}</p>`).join('');
   $('step-notes').innerHTML = (s.notes || []).map(x => `<div class="callout ${x.kind}"><b>${escapeHtml(x.title)}</b><span>${escapeHtml(x.text)}${x.link ? ` <a href="${x.link}" target="_blank" rel="noopener">${x.link.replace('https://', '')}</a>` : ''}</span></div>`).join('');
-  const pages = s.pages.length > 1 ? `pages ${s.pages[0]}–${s.pages.at(-1)}` : `page ${s.pages[0]}`;
-  $('step-source').innerHTML = `Assembly manual, <a href="${MANUAL_URL}" target="_blank" rel="noopener">${pages}</a>`;
+  const guide = GUIDES.get(s.chapter);
+  const guideSteps = s.guideSteps.length > 1 ? `steps ${s.guideSteps[0]}–${s.guideSteps.at(-1)}` : `step ${s.guideSteps[0]}`;
+  $('step-source').innerHTML = `LDO guide ${guide.number}, <a href="${guide.url}#section-${s.guideSection}" target="_blank" rel="noopener">${escapeHtml(guide.sections[s.guideSection - 1].title)}, ${guideSteps}</a>`;
   // Items in this step
   const counts = new Map();
   // Sub-assemblies carried into place (`again`) were counted where they were built.

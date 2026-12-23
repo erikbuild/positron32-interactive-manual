@@ -4,6 +4,10 @@
 
 ### added
 
+- manual: chapter 07, Spool Holder (LDO guide 7): the two spool holders, built on the bench in three steps
+- page: under every step, the guide, section and step it is based on, linked to that section of LDO's guide
+- records: `docs/transcripts/07-spool-holder.md`, and `docs/writing-a-chapter.md` describes how a chapter is written and checked
+- build: `tests/coverage.test.cjs` checks the whole manual: all ten guides, every installation step cited, every CAD instance accounted for, every bench-built part carried onto the printer, one finale. it passes when the last chapter is written
 - build: the STEP reader repairs component names whose Chinese text the CAD export wrote in a broken encoding (`Z¶èÂÖ` is read as `Z惰轮`), and drops line breaks inside a name
 - build: `npm run tree` prints the CAD product tree to `build/tree.txt`, with the number of solids in every branch
 - build: `npm run guide` downloads LDO's ten guides into `build/guide/` for chapter authors (each page, its text, 378 pictures), and fails when a guide's step counts no longer match `tools/guides.cjs`. nothing of it goes into git

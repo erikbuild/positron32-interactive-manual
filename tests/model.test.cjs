@@ -1,37 +1,42 @@
-// ABOUTME: Checks the built model (build/model.json) against the structure of the assembly manual:
-// ABOUTME: chapters and their page ranges, step ids, part kinds, parents, the final step, and a travel path.
+// ABOUTME: Checks the built model (build/model.json) for what holds in every build, of one chapter or of all:
+// ABOUTME: guide references, step ids and text, part kinds, parents, and what a step hides.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const {loadParts, pointsInside} = require('./support/model-geometry.cjs');
-
-// The manual's table of contents (p.3): chapter title, first page, last page.
-const CONTENTS = [
-  ['Frame', 10, 11], ['Rubber Feet', 12, 13], ['X Gantry', 14, 38], ['XZ Axis', 39, 65], ['Gantry Deracking', 66, 66],
-  ['Y Axis', 67, 100], ['Heatbed', 101, 101], ['Door Puller', 102, 108], ['X Carriage', 109, 115], ['XZ Belts', 116, 116],
-  ['Stealthburner', 117, 117], ['SuperPINDA', 118, 121], ['Front Grill & Screen', 122, 130], ['Power Supply', 131, 131],
-  ['Electronics', 132, 146], ['Panels', 147, 156], ['Accessories', 157, 160], ['Next Steps', 161, 161]
-];
+const GUIDES = require('../tools/guides.cjs');
 
 const file = path.join(__dirname, '../build/model.json');
 if (!fs.existsSync(file)) throw Error('build/model.json is missing: run `npm run build` first');
 const model = JSON.parse(fs.readFileSync(file, 'utf8'));
-const {parts, steps, kinds} = model;
+const {parts, steps, kinds, guides} = model;
 
-test('the chapters are the manual\'s, in the manual\'s order', () => {
-  const chapters = [...new Set(steps.map(s => s.chapter))];
+// The step at which every part joins the build: the step that moves it in, or its first bench step.
+function joinSteps() {
+  const joins = new Map();
+  steps.forEach((s, i) => {
+    for (const m of s.movers) if (!m.again && !joins.has(m.id)) joins.set(m.id, i);
+    for (const id of s.bench || []) if (!joins.has(id)) joins.set(id, i);
+  });
+  return joins;
+}
 
-  assert.deepEqual(chapters, CONTENTS.map(([title]) => title));
+test('the guides in the model are LDO\'s, one for each chapter that has steps', () => {
+  const expected = [...new Set(steps.map(s => s.chapter))].map(chapter => { const {title, ...guide} = GUIDES.find(g => g.title === chapter); return {chapter, ...guide}; });
+
+  assert.deepEqual(guides, expected);
 });
 
-test('every step cites pages inside its chapter', () => {
-  const range = new Map(CONTENTS.map(([title, first, last]) => [title, [first, last]]));
+test('every step cites a section and steps its chapter\'s guide has, in ascending order', () => {
+  const byChapter = new Map(guides.map(g => [g.chapter, g]));
 
-  const outside = steps.filter(s => !range.has(s.chapter) || s.pages.some(p => p < range.get(s.chapter)[0] || p > range.get(s.chapter)[1]));
+  const wrong = steps.filter(s => {
+    const section = byChapter.get(s.chapter)?.sections[s.guideSection - 1];
+    return !section || !s.guideSteps?.length || s.guideSteps.some((n, k) => n < 1 || n > section.steps || k && n <= s.guideSteps[k - 1]);
+  });
 
-  assert.deepEqual(outside.map(s => `${s.id}: ${s.chapter} pp. ${s.pages.join(', ')}`), []);
+  assert.deepEqual(wrong.map(s => `${s.id}: section ${s.guideSection}, steps ${s.guideSteps}`), []);
 });
 
 test('step ids are unique, because each is a link address', () => {
@@ -53,11 +58,7 @@ test('every part has a kind the parts list can name', () => {
 });
 
 test('a part joins the build no earlier than the part that carries it', () => {
-  const joins = new Map();
-  steps.forEach((s, i) => {
-    for (const m of s.movers) if (!m.again && !joins.has(m.id)) joins.set(m.id, i);
-    for (const id of s.bench || []) if (!joins.has(id)) joins.set(id, i);
-  });
+  const joins = joinSteps();
 
   const early = parts.filter(p => p.parent && joins.get(p.id) < joins.get(p.parent));
 
@@ -65,35 +66,9 @@ test('a part joins the build no earlier than the part that carries it', () => {
 });
 
 test('a step hides only parts that have joined the build by then', () => {
-  const joins = new Map();
-  steps.forEach((s, i) => {
-    for (const m of s.movers) if (!m.again && !joins.has(m.id)) joins.set(m.id, i);
-    for (const id of s.bench || []) if (!joins.has(id)) joins.set(id, i);
-  });
+  const joins = joinSteps();
 
   const early = steps.flatMap((s, i) => (s.hide || []).filter(id => !(joins.get(id) < i)).map(id => `${s.id} hides ${id}`));
 
   assert.deepEqual(early, []);
-});
-
-test('the ADXL mount does not pass through the expansion joint it clamps on its way in', () => {
-  const meshes = loadParts(path.dirname(file));
-  const mount = meshes.get('acc-adxl-mount');
-  const overlaps = (a, b) => [0, 1, 2].every(k => a.box[0][k] < b.box[1][k] && b.box[0][k] < a.box[1][k]);
-  const joints = [...meshes.values()].filter(p => p.id.startsWith('bed-joint-') && overlaps(p, mount));
-  assert.equal(joints.length, 1, 'the mount should sit around one expansion joint');
-  const vec = steps.find(s => s.id === 'acc-adxl-mount').movers.find(m => m.id === 'acc-adxl-mount').vec;
-  // How far the joint reaches into the mount's solid with the mount `left` of its travel still to go.
-  const overlap = left => pointsInside(mount, joints[0].positions, vec.map(x => x * left));
-
-  const installed = overlap(0), onTheWay = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1].map(overlap);
-
-  assert.ok(Math.max(...onTheWay) <= installed, `on its way in the mount overlaps the joint at up to ${Math.max(...onTheWay)} of the joint's mesh points, against ${installed} once it is clamped on`);
-});
-
-test('the last step is the finale', () => {
-  const finales = steps.filter(s => s.finale).map(s => s.id);
-
-  assert.deepEqual(finales, [steps.at(-1).id]);
-  assert.equal(steps.at(-1).chapter, 'Next Steps');
 });
