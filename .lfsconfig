@@ -1,0 +1,5 @@
+# a plain clone leaves the file in source/ as a git lfs pointer: it is 380 MiB,
+# and every download counts against the repository owner's lfs bandwidth.
+# `git lfs pull --exclude=""` downloads it.
+[lfs]
+	fetchexclude = source/**
