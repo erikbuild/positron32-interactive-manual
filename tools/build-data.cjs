@@ -12,7 +12,7 @@ const root = path.join(__dirname, '..');
 const asm = JSON.parse(fs.readFileSync(path.join(root, 'build/assembly.json')));
 const out = path.join(root, process.env.BUILD_OUT || 'build');
 fs.mkdirSync(out, {recursive: true});
-const {parts, steps, kinds} = require('./catalog.cjs')(asm);
+const {parts, steps, kinds, guides} = require('./catalog.cjs')(asm);
 
 const boxOf = P => {
   const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
@@ -126,7 +126,6 @@ for (const step of steps) {
     m.delay ??= 0;
   }
   for (const id of [...(step.bench || []), ...(step.focus || []), ...(step.hide || [])]) if (!byId.has(id)) throw Error(`step ${step.id}: unknown part ${id}`);
-  if (!step.pages?.length) throw Error(`step ${step.id}: no manual pages`);
 }
 // Each part is installed by exactly one step. A mover marked `again` carries a finished
 // sub-assembly to its place later (a drive onto the frame); it does not install the part.
@@ -216,9 +215,10 @@ const bin = Buffer.concat(chunks);
 const gz = zlib.gzipSync(bin, {level: 9});
 fs.writeFileSync(path.join(out, 'model.bin.gz.b64'), gz.toString('base64'));
 const model = {
-  source: 'Prusawire 2026.R1 CAD assembly, Positron3D/Prusawire (GPL-3.0)',
+  source: 'Positron V3.2.2 CAD assembly, Positron 3D and LDO (CC BY-SA 4.0)',
   bytes: bin.length,
   kinds,
+  guides,
   parts: outParts,
   steps: steps.map(s => ({...s, movers: s.movers.map(m => ({id: m.id, vec: m.vec, phase: m.phase, delay: m.delay, ...(m.again ? {again: true} : {})}))}))
 };

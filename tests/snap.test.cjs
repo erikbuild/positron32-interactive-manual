@@ -13,7 +13,7 @@ const root = path.join(__dirname, '..');
 const PNG_SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 
 // A step of the test model, with the fields every step has.
-const step = (id, chapter, section, fields) => ({id, chapter, section, title: section, pages: [1], movers: [], ...fields});
+const step = (id, chapter, section, fields) => ({id, chapter, section, title: section, guideSection: 1, guideSteps: [1], movers: [], ...fields});
 // Both triangles on the bench, both on the printer, and the small one hidden.
 const THREE_STEPS = [
   step('bench-step', 'Chapter A', 'Section One', {bench: ['large', 'small']}),

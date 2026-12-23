@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const catalog = require('../tools/catalog.cjs');
 const assembly = require('./fixtures/assembly.cjs');
+const guides = require('./fixtures/guides.cjs');
 
 const chaptersDir = path.join(__dirname, 'fixtures/chapters');
 const PLATE = 0, BRACKET = 1, SCREW_IN_BRACKET = 2, SCREW_IN_PLATE = 3, WEDGE = 4;
@@ -101,21 +102,21 @@ test('move gives every part the same start offset, for one id or several', () =>
 });
 
 test('chapters load in file order and tag their steps with the chapter title', () => {
-  const {parts, steps, kinds} = catalog(assembly(), {chaptersDir, only: null});
+  const {parts, steps, kinds} = catalog(assembly(), {chaptersDir, guides, only: null});
 
-  assert.deepEqual(steps.map(s => [s.chapter, s.id, s.pages]), [['Frame', 'frame-bracket', [10]], ['Hardware', 'hardware-screws', [11, 12]]]);
+  assert.deepEqual(steps.map(s => [s.chapter, s.id, s.guideSection, s.guideSteps]), [['Frame', 'frame-bracket', 1, [1]], ['Hardware', 'hardware-screws', 2, [2, 3]]]);
   assert.deepEqual(parts.map(p => [p.id, p.parent]), [['plate', undefined], ['bracket', 'plate'], ['screw-1', 'bracket'], ['screw-2', 'plate']]);
   assert.equal(kinds.bolt, 'Screws');
 });
 
 test('a chapter names a finished sub-assembly for later chapters through assemblies', () => {
-  const {steps} = catalog(assembly(), {chaptersDir, only: null});
+  const {steps} = catalog(assembly(), {chaptersDir, guides, only: null});
 
   assert.deepEqual(steps.find(s => s.id === 'hardware-screws').focus, ['plate']);
 });
 
 test('only limits the build to the named chapters', () => {
-  const {parts, steps} = catalog(assembly(), {chaptersDir, only: ['01']});
+  const {parts, steps} = catalog(assembly(), {chaptersDir, guides, only: ['01']});
 
   assert.deepEqual(steps.map(s => s.id), ['frame-bracket']);
   assert.deepEqual(parts.map(p => p.id), ['plate', 'bracket']);
@@ -125,7 +126,7 @@ test('the CHAPTERS environment variable names the chapters when only is not give
   process.env.CHAPTERS = '01';
   t.after(() => { delete process.env.CHAPTERS; });
 
-  const {steps} = catalog(assembly(), {chaptersDir});
+  const {steps} = catalog(assembly(), {chaptersDir, guides});
 
   assert.deepEqual(steps.map(s => s.id), ['frame-bracket']);
 });
@@ -133,5 +134,46 @@ test('the CHAPTERS environment variable names the chapters when only is not give
 test('a chapter file without a chapter title is refused by name', () => {
   const untitled = path.join(__dirname, 'fixtures/untitled');
 
-  assert.throws(() => catalog(assembly(), {chaptersDir: untitled, only: null}), /01-untitled\.cjs: no chapter title/);
+  assert.throws(() => catalog(assembly(), {chaptersDir: untitled, guides, only: null}), /01-untitled\.cjs: no chapter title/);
+});
+
+test('the loader returns the guides of the loaded chapters, in load order', () => {
+  const all = catalog(assembly(), {chaptersDir, guides, only: null}).guides;
+  const first = catalog(assembly(), {chaptersDir, guides, only: ['01']}).guides;
+
+  assert.deepEqual(all.map(g => [g.chapter, g.number, g.url, g.sections.map(s => s.title)]), [
+    ['Frame', 1, 'https://guides.example/frame', ['Installation']],
+    ['Hardware', 2, 'https://guides.example/hardware', ['Parts to Print', 'Installation']]
+  ]);
+  assert.deepEqual(first.map(g => g.chapter), ['Frame']);
+});
+
+test('a chapter whose title is no guide is refused by name', () => {
+  const unguided = path.join(__dirname, 'fixtures/unguided');
+
+  assert.throws(() => catalog(assembly(), {chaptersDir: unguided, guides, only: null}), /01-unguided\.cjs: no guide titled Nowhere/);
+});
+
+const miscited = path.join(__dirname, 'fixtures/miscited');
+
+test('a step that cites a step its guide section does not have is refused', () => {
+  assert.throws(() => catalog(assembly(), {chaptersDir: miscited, guides, only: ['01']}), /01-step-beyond\.cjs: step frame-bracket: guide 1, Installation has 2 steps, not a step 3/);
+});
+
+test('a step that cites a section its guide does not have is refused', () => {
+  assert.throws(() => catalog(assembly(), {chaptersDir: miscited, guides, only: ['02']}), /02-no-section\.cjs: step frame-bracket: guide 1 has no section 2/);
+});
+
+test('a step that cites no guide step is refused', () => {
+  assert.throws(() => catalog(assembly(), {chaptersDir: miscited, guides, only: ['03']}), /03-no-steps\.cjs: step frame-bracket: no guide steps/);
+});
+
+test('the guides of the manual are used when none are given', () => {
+  const {guides: loaded} = catalog(assembly(), {chaptersDir: path.join(__dirname, 'fixtures/untitled'), only: []});
+
+  assert.deepEqual(loaded, []);
+  assert.deepEqual(require('../tools/guides.cjs').map(g => [g.number, g.title, g.sections.map(s => s.steps)]), [
+    [1, 'Extruder', [2, 9]], [2, 'Z Column', [2, 14]], [3, 'Z Drive', [2, 8]], [4, 'Bed V Holder', [1, 4]], [5, 'Touch Panel', [2, 5]],
+    [6, 'Toolhead', [2, 4]], [7, 'Spool Holder', [1, 2]], [8, 'Base Plate', [1, 28]], [9, 'Final Assembly', [2, 16]], [10, 'Folding', [11]]
+  ]);
 });

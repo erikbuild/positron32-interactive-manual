@@ -7,7 +7,7 @@ module.exports = {
     const hosts = ['plate', 'bracket'].map(id => [id, part(id).inst[0]]);
     const screws = each('screw', 'M3x10 SHCS', pick(/M3x10 SHCS/, 2), 'bolt', i => ({parent: hostOf(i, hosts)}));
     return [
-      {id: 'hardware-screws', section: 'Hardware', title: 'Fit the screws', pages: [11, 12], focus: assemblies.frame, movers: auto(screws), text: ['Fit both screws.']}
+      {id: 'hardware-screws', section: 'Hardware', title: 'Fit the screws', guideSection: 2, guideSteps: [2, 3], focus: assemblies.frame, movers: auto(screws), text: ['Fit both screws.']}
     ];
   }
 };

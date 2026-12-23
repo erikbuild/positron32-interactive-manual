@@ -1,16 +1,16 @@
-// ABOUTME: Part and step catalog for the Prusawire 2026.R1 interactive manual: the helpers every
+// ABOUTME: Part and step catalog for the Positron V3.2 interactive manual: the helpers every
 // ABOUTME: chapter uses, and the loader for the chapter modules in tools/chapters/.
 //
-// A chapter is a module tools/chapters/NN-name.cjs that exports {chapter, steps}: the chapter
-// title as in the manual's table of contents, and a function that receives the helpers, adds
-// the chapter's parts and returns its steps in manual order. Chapters load in file order.
+// A chapter is a module tools/chapters/NN-name.cjs that exports {chapter, steps}: the title of
+// the LDO guide it follows (tools/guides.cjs), and a function that receives the helpers, adds
+// the chapter's parts and returns its steps in guide order. Chapters load in file order.
 // CHAPTERS=03,04 builds only those chapters (for quick checks).
 //
 // Parts are picked from build/assembly.json (tools/step/convert_ocp.py) by their path in
 // the STEP product tree, so the selection reads like the CAD browser. Every pick states how
 // many instances it expects, and the build stops if the CAD no longer matches.
-// Step order, titles and tips follow the Prusawire assembly manual (updated 2026-07-28);
-// `pages` holds the manual pages each step is based on.
+// Step order and titles follow LDO's Positron V3.2 assembly guides. `guideSection` and
+// `guideSteps` hold the section of the guide and the steps in it that each step is based on.
 
 const fs = require('fs');
 const path = require('path');
@@ -87,20 +87,32 @@ function helpers(asm) {
 }
 
 // options.chaptersDir: where the chapter modules are (default tools/chapters).
+// options.guides: the guides the chapters follow (default tools/guides.cjs).
 // options.only: chapter numbers to load, as ['03', '04']; null loads all (default: CHAPTERS).
 function catalog(asm, options = {}) {
   const ctx = helpers(asm);
   const dir = options.chaptersDir || path.join(__dirname, 'chapters');
   const only = options.only !== undefined ? options.only : process.env.CHAPTERS ? process.env.CHAPTERS.split(',') : null;
   const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter(f => /^\d\d-.*\.cjs$/.test(f)).sort() : [];
-  const steps = [];
+  const known = options.guides || require('./guides.cjs');
+  const steps = [], guides = [];
   for (const f of files) {
     if (only && !only.some(o => f.startsWith(o))) continue;
     const {chapter, steps: build} = require(path.join(dir, f));
     if (!chapter) throw Error(`${f}: no chapter title`);
-    steps.push(...build(ctx).map(s => ({chapter, ...s})));
+    const guide = known.find(g => g.title === chapter);
+    if (!guide) throw Error(`${f}: no guide titled ${chapter}`);
+    guides.push({chapter, number: guide.number, url: guide.url, sections: guide.sections});
+    for (const s of build(ctx)) {
+      const section = guide.sections[s.guideSection - 1];
+      if (!section) throw Error(`${f}: step ${s.id}: guide ${guide.number} has no section ${s.guideSection}`);
+      if (!s.guideSteps?.length) throw Error(`${f}: step ${s.id}: no guide steps`);
+      const beyond = s.guideSteps.find(n => !(Number.isInteger(n) && n >= 1 && n <= section.steps));
+      if (beyond !== undefined) throw Error(`${f}: step ${s.id}: guide ${guide.number}, ${section.title} has ${section.steps} steps, not a step ${beyond}`);
+      steps.push({chapter, ...s});
+    }
   }
-  return {parts: ctx.parts, steps, kinds: ctx.kinds};
+  return {parts: ctx.parts, steps, kinds: ctx.kinds, guides};
 }
 
 module.exports = Object.assign(catalog, {helpers});

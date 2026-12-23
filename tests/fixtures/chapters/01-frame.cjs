@@ -8,7 +8,7 @@ module.exports = {
     add('bracket', 'Bracket', pick(/bracket/, 1), 'accent', {parent: 'plate'});
     assemblies.frame = ['plate'];
     return [
-      {id: 'frame-bracket', section: 'Frame', title: 'Fit the bracket', pages: [10], bench: ['plate'], movers: move('bracket', [0, 0, 50]), text: ['Fit the bracket.']}
+      {id: 'frame-bracket', section: 'Frame', title: 'Fit the bracket', guideSection: 1, guideSteps: [1], bench: ['plate'], movers: move('bracket', [0, 0, 50]), text: ['Fit the bracket.']}
     ];
   }
 };
