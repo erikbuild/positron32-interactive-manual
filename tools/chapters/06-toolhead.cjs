@@ -3,34 +3,31 @@
 
 module.exports = {
   chapter: 'Toolhead',
-  steps: ({pick, add, each, center, inside, auto, move, assemblies}) => {
-    const T = re => new RegExp('Toolhead Assembly:1/' + re);
-    const H = re => T('Hotend Assembly[^/]*/' + re);
-    // Left to right, then front to back: the order of the numbered ids of like hardware.
-    const byXY = (a, b) => Math.round(center(a)[0] - center(b)[0]) || center(a)[1] - center(b)[1];
-    const exactly = (n, what, list) => { if (list.length !== n) throw Error(`Toolhead: expected ${n} ${what}, found ${list.length}`); return list; };
+  steps: ({pickIn, exactly, center, inside, leftToRight, add, each, auto, move, carried, assemblies}) => {
+    const T = pickIn('Toolhead Assembly:1/');
+    const H = (re, n) => T('Hotend Assembly[^/]*/' + re, n);
 
     // The belt retainer block hangs under the base plate. Four of the toolhead's seven M2.5 inserts
     // sit in its top face, and its one M3 insert in the pocket at its left end.
-    const blockInst = pick(T('Toolhead Belt Retainer Block'), 1)[0];
+    const blockInst = T('Toolhead Belt Retainer Block', 1)[0];
     const block = add('th-block', 'Toolhead belt retainer block', blockInst, 'primary');
-    const blockInsertInst = exactly(4, 'M2.5 inserts in the belt retainer block', pick(T('Heatset Insert, Brass, M2\\.5x4x3'), 7).filter(i => inside(center(i), blockInst))).sort(byXY);
+    const blockInsertInst = exactly(T('Heatset Insert, Brass, M2\\.5x4x3', 7).filter(i => inside(center(i), blockInst)), 4, 'M2.5 inserts in the belt retainer block').sort(leftToRight);
     const blockInserts = each('th-insert', 'M2.5x4x3 heat set insert', blockInsertInst, 'insert', {parent: block});
-    const beltInsert = add('th-belt-insert', 'M3x4x5 heat set insert', pick(T('Heatset Insert, Brass, M3x4x5'), 1), 'insert', {parent: block});
+    const beltInsert = add('th-belt-insert', 'M3x4x5 heat set insert', T('Heatset Insert, Brass, M3x4x5', 1), 'insert', {parent: block});
 
     // The base plate (the CAD's bottom plate) lies on the block. Of the nine M2.5x6 FHCS, the four
     // that end in the inserts of the block hold it there.
-    const plate = add('th-plate', 'Toolhead base plate', pick(T('Toolhead Bottom Plate'), 1), 'plate', {parent: block});
-    const plateScrewInst = exactly(4, 'M2.5x6 FHCS in the inserts of the block', pick(T('M2\\.5x6 FHCS'), 9).filter(i => blockInsertInst.some(j => inside(center(j), i)))).sort(byXY);
+    const plate = add('th-plate', 'Toolhead base plate', T('Toolhead Bottom Plate', 1), 'plate', {parent: block});
+    const plateScrewInst = exactly(T('M2\\.5x6 FHCS', 9).filter(i => blockInsertInst.some(j => inside(center(j), i))), 4, 'M2.5x6 FHCS in the inserts of the block').sort(leftToRight);
     const plateScrews = each('th-plate-screw', 'M2.5x6 FHCS', plateScrewInst, 'bolt', {parent: plate});
 
     // The hotend comes assembled: everything in its CAD assembly but the fan and the fan's screws.
-    const heatsinkInst = pick(H('Hotend Heatsink'), 1)[0];
-    const hotend = add('th-hotend', 'Hotend', pick(H('(?!2510 Axial Fan|M2\\.5x14 Wafer Head)'), 11), 'toolhead');
-    const fan = add('th-fan', 'Hotend fan', pick(H('2510 Axial Fan'), 2), 'fan', {parent: hotend});
-    const fanScrews = each('th-fan-screw', 'M2.5x14 wafer head screw', pick(H('M2\\.5x14 Wafer Head'), 4).sort(byXY), 'bolt', {parent: fan});
+    const heatsinkInst = H('Hotend Heatsink', 1)[0];
+    const hotend = add('th-hotend', 'Hotend', H('(?!2510 Axial Fan|M2\\.5x14 Wafer Head)', 11), 'toolhead');
+    const fan = add('th-fan', 'Hotend fan', H('2510 Axial Fan', 2), 'fan', {parent: hotend});
+    const fanScrews = each('th-fan-screw', 'M2.5x14 wafer head screw', H('M2\\.5x14 Wafer Head', 4).sort(leftToRight), 'bolt', {parent: fan});
     // Of the six M2.5x6 BHCS, the four that reach up into the heatsink hold the base plate to it.
-    const baseScrewInst = exactly(4, 'M2.5x6 BHCS in the heatsink', pick(T('M2\\.5x6 +BHCS'), 6).filter(i => inside(center(i), heatsinkInst, 1))).sort(byXY);
+    const baseScrewInst = exactly(T('M2\\.5x6 +BHCS', 6).filter(i => inside(center(i), heatsinkInst, 1)), 4, 'M2.5x6 BHCS in the heatsink').sort(leftToRight);
     const baseScrews = each('th-base-screw', 'M2.5x6 BHCS', baseScrewInst, 'bolt', {parent: plate});
 
     assemblies.toolhead = [block, hotend];
@@ -87,7 +84,7 @@ module.exports = {
         // between the two arms of the plate and the heatsink over them.
         id: 'th-base', section: 'Install the Toolhead Base Plate', title: 'Base plate onto the hotend', guideSection: 2, guideSteps: [3],
         bench: [hotend], view: FROM_BELOW,
-        movers: move([block], [0, -60, 0]).map(m => ({...m, again: true})),
+        movers: carried(move([block], [0, -60, 0])),
         text: ['Bring the base plate and the hotend together: the fan sits in the cut-out of the plate and the heatsink lies against the plate.', 'Line up the four holes of the plate with the holes of the heatsink.']
       },
       {

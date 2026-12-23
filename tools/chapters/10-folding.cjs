@@ -3,7 +3,7 @@
 
 module.exports = {
   chapter: 'Folding',
-  steps: ({part, parts, assemblies}) => {
+  steps: ({part, parts, guideStepIn, assemblies}) => {
     // A step marks only the parts it names. `whole` names parts together with everything they carry.
     const carriedBy = (root, p) => p.id === root || (p.parent !== undefined && carriedBy(root, part(p.parent)));
     const whole = (...roots) => { roots.forEach(part); return parts.filter(p => roots.some(root => carriedBy(root, p))).map(p => p.id); };
@@ -32,11 +32,11 @@ module.exports = {
     const FROM_BACK_LEFT = {az: 150, el: 15};
     const FROM_RIGHT = {az: -25, el: 20};
     // Guide 10 has one section, "Instructions". Each step carries the title LDO gives it.
-    const step = (n, section) => ({section, guideSection: 1, guideSteps: [n]});
+    const step = guideStepIn(1);
 
     return [
       {
-        id: 'fold-unload', ...step(1, 'Unload the Filament'), title: 'Filament out',
+        id: 'fold-unload', ...step('Unload the Filament', 1), title: 'Filament out',
         view: FROM_FRONT_RIGHT, focus: [...touchPanel, ...extruder],
         movers: [],
         text: ['Unload the filament before you fold the printer.', 'On the touch panel, tap Extrude, then Unload.'],
@@ -46,19 +46,19 @@ module.exports = {
         ]
       },
       {
-        id: 'fold-glass-bed', ...step(2, 'Remove the Glass Bed'), title: 'Glass bed off',
+        id: 'fold-glass-bed', ...step('Remove the Glass Bed', 2), title: 'Glass bed off',
         view: FROM_FRONT_RIGHT, focus: [glassBed],
         movers: [],
         text: ['Pull the glass bed outward and take it off the printer.']
       },
       {
-        id: 'fold-v-holder-off', ...step(3, 'Remove the Bed V Holder'), title: 'Bed V holder off',
+        id: 'fold-v-holder-off', ...step('Remove the Bed V Holder', 3), title: 'Bed V holder off',
         view: FROM_FRONT_RIGHT, focus: [bedThumbscrew, ...vHolder],
         movers: [],
         text: ['Unscrew the M6x17 thumbscrew at the corner of the bed V holder.', 'Take the bed V holder off.']
       },
       {
-        id: 'fold-idler-latch', ...step(4, 'Position the Z Idler Latch'), title: 'Idler latch down',
+        id: 'fold-idler-latch', ...step('Position the Z Idler Latch', 4), title: 'Idler latch down',
         view: FROM_BACK_LEFT, focus: idlerLatch,
         movers: [],
         text: ['Swing the Z idler latch down, until it is in line with the linear rail.'],
@@ -68,13 +68,13 @@ module.exports = {
         }]
       },
       {
-        id: 'fold-thumb-screw', ...step(5, 'Remove the Thumb Screw'), title: 'Thumb screw out',
+        id: 'fold-thumb-screw', ...step('Remove the Thumb Screw', 5), title: 'Thumb screw out',
         view: FROM_BACK_LEFT, focus: [columnThumbScrew],
         movers: [],
         text: ['Take out the M6x23 thumb screw at the foot of the Z column.']
       },
       {
-        id: 'fold-toolhead-carriage', ...step(6, 'Move the Toolhead and Bed Carriage Block'), title: 'Toolhead and bed carriage block',
+        id: 'fold-toolhead-carriage', ...step('Move the Toolhead and Bed Carriage Block', 6), title: 'Toolhead and bed carriage block',
         view: {az: -90, el: 12}, focus: [...toolhead, xRail, ...carriageBlock, ...zRail],
         movers: [],
         text: [
@@ -87,7 +87,7 @@ module.exports = {
         }]
       },
       {
-        id: 'fold-v-holder-column', ...step(7, 'Position Bed V Holder'), title: 'Bed V holder on the column',
+        id: 'fold-v-holder-column', ...step('Position Bed V Holder', 7), title: 'Bed V holder on the column',
         view: {az: -90, el: 35}, focus: vHolder,
         movers: [],
         text: ['Put the bed V holder where LDO\'s picture has it.'],
@@ -97,7 +97,7 @@ module.exports = {
         }]
       },
       {
-        id: 'fold-column', ...step(8, 'Fold the Z Column'), title: 'Z column down',
+        id: 'fold-column', ...step('Fold the Z Column', 8), title: 'Z column down',
         view: FROM_RIGHT, focus: [...zColumn, ...vHolder],
         movers: [],
         text: ['Keep one hand on the bed V holder while the other hand folds the Z column down.'],
@@ -107,14 +107,14 @@ module.exports = {
         }]
       },
       {
-        id: 'fold-toolhead-back', ...step(9, 'Move Toolhead to the Z Column'), title: 'Toolhead to the column',
+        id: 'fold-toolhead-back', ...step('Move Toolhead to the Z Column', 9), title: 'Toolhead to the column',
         view: {az: -90, el: 55}, focus: [...toolhead, xRail],
         movers: [],
         text: ['Slide the toolhead back until it is near the Z column.'],
         notes: [{kind: 'tip', title: 'In LDO\'s picture', text: 'The toolhead stands beside the folded column, on its right.'}]
       },
       {
-        id: 'fold-screws', ...step(10, 'Position the Screws'), title: 'Thumb screws in the corners',
+        id: 'fold-screws', ...step('Position the Screws', 10), title: 'Thumb screws in the corners',
         view: {az: 15, el: 50}, focus: [bedThumbscrew, columnThumbScrew, ...cornerstones],
         movers: [],
         text: [
@@ -130,7 +130,7 @@ module.exports = {
         ]
       },
       {
-        id: 'fold-unfold-tip', ...step(11, 'A Tip'), title: 'Before unfolding',
+        id: 'fold-unfold-tip', ...step('A Tip', 11), title: 'Before unfolding',
         view: FROM_RIGHT, focus: zColumn,
         movers: [],
         text: ['Before unfolding the Z column, give a small push the way the arrow in LDO\'s picture points.'],

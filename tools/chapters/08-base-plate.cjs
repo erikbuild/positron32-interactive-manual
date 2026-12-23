@@ -3,23 +3,13 @@
 
 module.exports = {
   chapter: 'Base Plate',
-  steps: ({pick, add, each, leaveOut, center, hostOf, part, auto, move, assemblies, I}) => {
+  steps: ({I, pickIn, exactly, center, over, frontToBack, bottomUp, add, each, leaveOut, hostOf, part, solidOf, auto, move, along, carried, assemblies}) => {
     const BASE = 'Base Unit Assembly:1/';
     const MOTION = 'Motion Assembly:1/';
-    const solids = (path, n) => pick(new RegExp(path), n);
-    const exactly = (list, n, what) => { if (list.length !== n) throw Error(`${what}: expected ${n}, found ${list.length}`); return list; };
-    // Solid `i` stands in the footprint of solid `host`: seen from above, its centre lies inside the host's box.
-    const over = (host, i) => [0, 1].every(k => center(i)[k] > I[host].bbox[0][k] && center(i)[k] < I[host].bbox[1][k]);
-    // Hardware is numbered by its place: from the front of the printer to the back, and from left to right
-    // within a row. Places are compared to a tenth of a millimetre.
-    const tenths = (i, k) => Math.round(center(i)[k] * 10);
-    const frontToBack = (a, b) => tenths(a, 1) - tenths(b, 1) || tenths(a, 0) - tenths(b, 0);
-    const bottomUp = (a, b) => tenths(a, 2) - tenths(b, 2) || frontToBack(a, b);
+    // Picks anywhere in the CAD, from a path written as text.
+    const solids = pickIn('');
     // The solids of a list that stand in the footprint of one of the hosts, from the front to the back.
     const inFootprint = (list, hosts, n, what) => exactly(list.filter(s => hosts.some(h => over(h, s))), n, what).sort(frontToBack);
-    const solidOf = id => part(id).inst[0];
-    // A part built on the bench moves a second time when it is carried onto the printer.
-    const carried = movers => movers.map(m => ({...m, again: true}));
 
     // ---- Guide step 1, "Install Standoffs" ----
     const [plateSolid] = solids(BASE + 'Base Plate:1/Base Plate \\[CNC\\]', 1);
@@ -79,7 +69,7 @@ module.exports = {
     // ---- Guide step 7, "Install Z Drive to the Base Plate" ----
     // Chapter 03 builds the Z drive. Four M3x8 BHCS hold it from below: three end in the inserts of its
     // main body, and the fourth, which the CAD keeps with the Z drive, in the foot of its motor bracket.
-    const zDriveInserts = ['zdrv-body-insert-1', 'zdrv-body-insert-2', 'zdrv-body-insert-3'].map(id => part(id).inst[0]);
+    const zDriveInserts = ['zdrv-body-insert-1', 'zdrv-body-insert-2', 'zdrv-body-insert-3'].map(solidOf);
     const zDriveScrews = [
       ...each('base-z-drive-screw', 'M3x8 BHCS', under(zDriveInserts, 3, 'M3x8 BHCS under the Z drive main body'), 'bolt', {parent: 'zdrv-body'}),
       add('base-z-drive-screw-4', 'M3x8 BHCS', solids(MOTION + 'Z Drive Assembly:1/M3x8 BHCS:2$', 1), 'bolt', {parent: 'zdrv-bracket'})
@@ -325,7 +315,6 @@ module.exports = {
     const SCREWDRIVER = {kind: 'tip', title: 'Screwdriver', text: 'LDO\'s guide asks for the screwdriver from the kit on every M2.5 screw.'};
     const WASHER_SIZE = {kind: 'tip', title: 'Washer size', text: 'LDO\'s guide writes 3x6x0.5 washers. The CAD names the washer 5*3*0.5 and draws it 5 mm across, with a 3 mm hole.'};
     const Z_ENDSTOP_WIKI = 'https://wiki.positron3d.com/en/Printers/Positron/Mods/Z-Endstop';
-    const along = (dir, mm) => dir.map(v => +(v * mm / Math.hypot(...dir)).toFixed(2));
     // The two idlers of a motor plate go on alike: washers and idlers in one step, their screws in the next.
     const idlerSteps = (d, section) => {
       const motor = `motor ${d.side.toUpperCase()}`;

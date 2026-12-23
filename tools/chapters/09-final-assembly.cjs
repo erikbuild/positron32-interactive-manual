@@ -3,19 +3,9 @@
 
 module.exports = {
   chapter: 'Final Assembly',
-  steps: ({pick, add, each, leaveOut, center, inside, meshVolume, part, auto, move, assemblies, I}) => {
-    const solids = (path, n) => pick(new RegExp(path), n);
-    const exactly = (list, n, what) => { if (list.length !== n) throw Error(`${what}: expected ${n}, found ${list.length}`); return list; };
-    // Hardware is numbered by its place. Places are compared to a tenth of a millimetre.
-    const tenths = (i, k) => Math.round(center(i)[k] * 10);
-    const leftToRight = (a, b) => tenths(a, 0) - tenths(b, 0) || tenths(a, 1) - tenths(b, 1) || tenths(a, 2) - tenths(b, 2);
-    const frontToBack = (a, b) => tenths(a, 1) - tenths(b, 1) || tenths(a, 0) - tenths(b, 0) || tenths(a, 2) - tenths(b, 2);
-    const bottomUp = (a, b) => tenths(a, 2) - tenths(b, 2) || leftToRight(a, b);
-    // Solid `i` stands in the footprint of solid `host`: seen from above, its centre lies inside the host's box.
-    const over = (host, i) => [0, 1].every(k => center(i)[k] > I[host].bbox[0][k] && center(i)[k] < I[host].bbox[1][k]);
-    const solidOf = id => part(id).inst[0];
-    // A part built on the bench moves a second time when it is carried onto the printer.
-    const carried = movers => movers.map(m => ({...m, again: true}));
+  steps: ({pickIn, exactly, center, inside, over, meshVolume, leftToRight, frontToBack, bottomUp, smallestFirst, add, each, leaveOut, solidOf, auto, move, carried, slideIn, guideStepIn, assemblies}) => {
+    // Picks anywhere in the CAD, from a path written as text.
+    const solids = pickIn('');
     // The printer's centre line runs from front to back through the middle of the base plate. Left is seen from the front.
     const centreLine = center(solidOf('base-plate'))[0];
     const sideOf = i => center(i)[0] < centreLine ? 'left' : 'right';
@@ -104,10 +94,10 @@ module.exports = {
     // ---- Guide step 9, "Route the Belt" ----
     // Five M3x6 FHCS are filed with the toolhead. The one at the M3 insert of the belt retainer block clamps
     // the belts there, on a washer. The other four hold the base plate on the carriage of the X rail.
-    const T = re => new RegExp('Toolhead Assembly:1/' + re);
-    const m3Screws = pick(T('M3x6 FHCS'), 5);
+    const T = pickIn('Toolhead Assembly:1/');
+    const m3Screws = T('M3x6 FHCS', 5);
     const [beltScrewSolid] = exactly(m3Screws.filter(s => inside(center(s), solidOf('th-belt-insert'), 1)), 1, 'M3x6 FHCS at the M3 insert of the belt retainer block');
-    const beltWasher = add('final-belt-washer', 'M3x10x1 washer', pick(T('M3x10x0\\.5 Washer'), 1), 'washer', {parent: 'th-block'});
+    const beltWasher = add('final-belt-washer', 'M3x10x1 washer', T('M3x10x0\\.5 Washer', 1), 'washer', {parent: 'th-block'});
     const beltScrew = add('final-belt-screw', 'M3x6 FHCS', beltScrewSolid, 'bolt', {parent: 'th-block'});
 
     // ---- Guide section 1, "Preparation for the Printed Parts", and guide step 11, "Install the Fan into the Enclosure" ----
@@ -115,30 +105,30 @@ module.exports = {
     // has it: a housing and a duct to print. Under the duct's name it holds a second, far smaller solid:
     // a sheet 0.4 mm thin that closes the inlet of the duct.
     const FAN_HOUSING = 'olli3D_Fan Housing_REV A[^/]*/';
-    const [enclosureSolid] = pick(T(FAN_HOUSING + '=>'), 1);
+    const [enclosureSolid] = T(FAN_HOUSING + '=>', 1);
     const enclosure = add('final-fan-enclosure', 'Part fan enclosure', enclosureSolid, 'primary');
-    const [inletSheet, ductSolid] = pick(T(FAN_HOUSING + 'olli3D Part Cooling Fan Nozzle'), 2).sort((a, b) => meshVolume(a) - meshVolume(b));
+    const [inletSheet, ductSolid] = T(FAN_HOUSING + 'olli3D Part Cooling Fan Nozzle', 2).sort(smallestFirst);
     leaveOut(inletSheet, 'a sheet 0.4 mm thin across the inlet of the part fan enclosure\'s duct, a solid of its own under the duct\'s name: it closes the way of the air, as a support printed with the part does, and LDO\'s picture of the printed enclosure shows the inlet open');
     const duct = add('final-fan-duct', 'Part fan enclosure duct', ductSolid, 'accent', {parent: enclosure});
     // Three of the toolhead's seven M2.5 inserts are this chapter's: two in the right side of the housing,
     // one in the top of the bowden guide.
-    const [bowdenGuideSolid] = pick(T('Bowden Guide \\[3DP\\]'), 1);
+    const [bowdenGuideSolid] = T('Bowden Guide \\[3DP\\]', 1);
     const bowdenGuide = add('final-bowden-guide', 'Bowden guide', bowdenGuideSolid, 'accent');
-    const smallInserts = pick(T('Heatset Insert, Brass, M2\\.5x4x3'), 7);
+    const smallInserts = T('Heatset Insert, Brass, M2\\.5x4x3', 7);
     const enclosureInserts = each('final-fan-enclosure-insert', 'M2.5x4x3 heat set insert', exactly(smallInserts.filter(i => inside(center(i), enclosureSolid)), 2, 'M2.5 inserts in the part fan enclosure').sort(frontToBack), 'insert', {parent: enclosure});
     const bowdenGuideInsert = add('final-bowden-guide-insert', 'M2.5x4x3 heat set insert', exactly(smallInserts.filter(i => inside(center(i), bowdenGuideSolid)), 1, 'M2.5 insert in the bowden guide'), 'insert', {parent: bowdenGuide});
-    const partFan = add('final-part-fan', '5015 fan', pick(T('5015 Blower Fan[^/]*/'), 2), 'fan', {parent: enclosure});
+    const partFan = add('final-part-fan', '5015 fan', T('5015 Blower Fan[^/]*/', 2), 'fan', {parent: enclosure});
 
     // ---- Guide step 12, "Install the Toolhead" ----
     const xCarriageSolids = solids(XY_AXIS + 'MGN9C-227:1/MGN9C', 5);
     const toolheadScrews = each('final-toolhead-screw', 'M3x6 FHCS', exactly(m3Screws.filter(s => s !== beltScrewSolid && xCarriageSolids.some(c => over(c, s))), 4, 'M3x6 FHCS over the carriage of the X rail').sort(leftToRight), 'bolt', {parent: 'th-plate'});
     // The CAD names the guide's toolhead cover plate "Toolhead Top Plate".
-    const coverPlate = add('final-cover-plate', 'Toolhead cover plate', pick(T('Toolhead Top Plate'), 1), 'plate', {parent: enclosure});
-    const coverPlateScrews = each('final-cover-plate-screw', 'M2.5x20 FHCS', pick(T('M2\\.5x20 FHCS'), 3).sort(leftToRight), 'bolt', {parent: coverPlate});
+    const coverPlate = add('final-cover-plate', 'Toolhead cover plate', T('Toolhead Top Plate', 1), 'plate', {parent: enclosure});
+    const coverPlateScrews = each('final-cover-plate-screw', 'M2.5x20 FHCS', T('M2\\.5x20 FHCS', 3).sort(leftToRight), 'bolt', {parent: coverPlate});
     // Of the nine M2.5x6 FHCS, the five above the middle of the heatsink go through the cover plate:
     // four into the heatsink, one into the insert of the bowden guide.
-    const heatsinkSolid = pick(T('Hotend Assembly[^/]*/Hotend Heatsink'), 1)[0];
-    const upperScrews = exactly(pick(T('M2\\.5x6 FHCS'), 9).filter(s => center(s)[2] > center(heatsinkSolid)[2]), 5, 'M2.5x6 FHCS in the toolhead cover plate');
+    const heatsinkSolid = T('Hotend Assembly[^/]*/Hotend Heatsink', 1)[0];
+    const upperScrews = exactly(T('M2\\.5x6 FHCS', 9).filter(s => center(s)[2] > center(heatsinkSolid)[2]), 5, 'M2.5x6 FHCS in the toolhead cover plate');
     const heatsinkScrews = each('final-heatsink-screw', 'M2.5x6 FHCS', exactly(upperScrews.filter(s => over(heatsinkSolid, s)), 4, 'M2.5x6 FHCS over the heatsink').sort(leftToRight), 'bolt', {parent: coverPlate});
     const bowdenGuideScrew = add('final-bowden-guide-screw', 'M2.5x6 FHCS', exactly(upperScrews.filter(s => over(bowdenGuideSolid, s)), 1, 'M2.5x6 FHCS over the bowden guide'), 'bolt', {parent: bowdenGuide});
 
@@ -146,24 +136,18 @@ module.exports = {
     // The toolhead PCB is its circuit board and 651 components. Two standoffs go through it into the
     // inserts of the enclosure, and the toolboard cover is screwed onto the standoffs: of the six
     // M2.5x6 BHCS, the two on the axes of the standoffs.
-    const toolheadPcb = add('final-toolhead-pcb', 'Toolhead PCB', pick(T('PV3 Toolhead PCB'), 652), 'electronics', {parent: enclosure});
-    const pcbStandoffSolids = pick(T('M2\\.5x4\\+5 Standoff, Brass'), 2).sort(frontToBack);
+    const toolheadPcb = add('final-toolhead-pcb', 'Toolhead PCB', T('PV3 Toolhead PCB', 652), 'electronics', {parent: enclosure});
+    const pcbStandoffSolids = T('M2\\.5x4\\+5 Standoff, Brass', 2).sort(frontToBack);
     const pcbStandoffs = each('final-toolhead-pcb-standoff', 'M2.5x4+5 standoff', pcbStandoffSolids, 'standoff', {parent: toolheadPcb});
-    const toolboardCover = add('final-toolboard-cover', 'Toolboard cover', pick(T('Toolboard Cover'), 1), 'accent', {parent: toolheadPcb});
+    const toolboardCover = add('final-toolboard-cover', 'Toolboard cover', T('Toolboard Cover', 1), 'accent', {parent: toolheadPcb});
     const onAxisOf = (standoff, s) => [1, 2].every(k => Math.abs(center(s)[k] - center(standoff)[k]) < 0.5);
-    const toolboardCoverScrews = each('final-toolboard-cover-screw', 'M2.5x6 BHCS', exactly(pick(T('M2\\.5x6 +BHCS'), 6).filter(s => pcbStandoffSolids.some(p => onAxisOf(p, s))), 2, 'M2.5x6 BHCS in the standoffs of the toolhead PCB').sort(frontToBack), 'bolt', {parent: toolboardCover});
+    const toolboardCoverScrews = each('final-toolboard-cover-screw', 'M2.5x6 BHCS', exactly(T('M2\\.5x6 +BHCS', 6).filter(s => pcbStandoffSolids.some(p => onAxisOf(p, s))), 2, 'M2.5x6 BHCS in the standoffs of the toolhead PCB').sort(frontToBack), 'bolt', {parent: toolboardCover});
 
     // ---- Guide step 14, "Install the Glass Bed" ----
     const BED = 'Bed Assembly:1/';
     const bedThumbscrew = add('final-bed-thumbscrew', 'M6x17 thumbscrew', solids(BED + 'Thumbscrew M6x17 \\[CNC\\]', 1), 'bolt', {parent: 'vh-holder'});
     // The glass bed is the glass, its two contact strips, its circuit board with 36 components, and the thermistor.
     const glassBed = add('final-glass-bed', 'Glass bed', solids(BED + 'Glass Bed:1/', 41), 'glass');
-
-    // Nuts that go into the slot of the extrusion at its bottom end and slide up to their place. They wait
-    // in a row below that end, the nut that goes in deepest nearest to it.
-    const bottomEnd = I[extrusionSolid].bbox[0][2];
-    const height = id => center(solidOf(id))[2];
-    const slideUp = nuts => [...nuts].sort((a, b) => height(b) - height(a)).flatMap((id, k) => move(id, [0, 0, Math.round(bottomEnd - (15 + 15 * k) - height(id))], 0, 0, 0.12 * k));
 
     // LDO's pictures look at the printer from the front right, and at the Z column from the back right.
     const FROM_ABOVE = {az: -50, el: 40};
@@ -173,7 +157,7 @@ module.exports = {
     const ZIPTIE_VIEW = {az: -15, el: 20};
     const TOOLHEAD = {az: -60, el: 45};
     const TOOLHEAD_RIGHT = {az: -25, el: 30};
-    const step = (section, n) => ({section, guideSection: 2, guideSteps: [n]});
+    const step = guideStepIn(2);
     const PREPARATION = {section: 'Preparation for the Printed Parts', guideSection: 1, guideSteps: [2]};
     const Z_COLUMN = step('Install the Z Column', 1);
     const RIGHT_PLATE = step('Install Right Z Joint Plate', 2);
@@ -233,7 +217,7 @@ module.exports = {
       {
         id: 'final-joint-nuts', ...RIGHT_PLATE, title: 'Nuts for the right joint plate',
         view: JOINT,
-        movers: slideUp(jointNuts),
+        movers: slideIn(jointNuts, extrusionSolid, 'bottom'),
         text: ['Slide two M4 hex nuts into the slot on the right side of the extrusion, from its bottom end.']
       },
       {

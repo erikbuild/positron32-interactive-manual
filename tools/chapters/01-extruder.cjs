@@ -3,10 +3,8 @@
 
 module.exports = {
   chapter: 'Extruder',
-  steps: ({pick, add, each, center, meshVolume, auto, move, assemblies}) => {
-    const cad = (path, n) => pick(new RegExp('Extruder BETA v1\\.1:1/Extruder:1/' + path), n);
-    const bottomUp = (a, b) => center(a)[2] - center(b)[2];
-    const leftToRight = (a, b) => center(a)[0] - center(b)[0];
+  steps: ({pickIn, leftToRight, bottomUp, smallestFirst, add, each, auto, move, carried, assemblies}) => {
+    const cad = pickIn('Extruder BETA v1\\.1:1/Extruder:1/');
     const V2 = 'https://wiki.positron3d.com/en/Printers/Positron/Hardware/Extruder-V2';
 
     // Three pieces are worked on alone before they come together: the main body, the motor plate
@@ -45,7 +43,7 @@ module.exports = {
     const spring = add('ext-spring', '1x5.9x11.3 spring', cad('Extruder Hardware:1/Spring Assembly:1/BMG Spring', 1), 'spring', {parent: body});
     // The thumbscrew is two solids, a threaded rod and a knob. A fastener's axis is read from its
     // first solid: the rod, the smaller of the two.
-    const thumbscrew = add('ext-thumbscrew', 'M3 thumbscrew', cad('Extruder Hardware:1/Spring Assembly:1/M3 Thumb Screw', 2).sort((a, b) => meshVolume(a) - meshVolume(b)), 'bolt', {parent: body});
+    const thumbscrew = add('ext-thumbscrew', 'M3 thumbscrew', cad('Extruder Hardware:1/Spring Assembly:1/M3 Thumb Screw', 2).sort(smallestFirst), 'bolt', {parent: body});
 
     const endstop = add('ext-endstop', 'Endstop', cad('Extruder Hardware:1/Endstop:1/', 4), 'electronics', {parent: motorPlate});
     const endstopScrews = each('ext-endstop-screw', 'M2x10 self-tapping screw', cad('Extruder Hardware:1/Screws:1/M2x10 Self-tapping Screw', 2).sort(bottomUp), 'bolt', {parent: endstop});
@@ -118,7 +116,7 @@ module.exports = {
       {
         id: 'ext-join', section: 'Install the Bottom Plate', title: 'Motor plate onto the main body', guideSection: 2, guideSteps: [2],
         bench: [body], view: {az: 60, el: 15},
-        movers: move(motorPlate, [0, 0, 45]).map(m => ({...m, again: true})),
+        movers: carried(move(motorPlate, [0, 0, 45])),
         text: ['Set the motor plate onto the main body. The gear and the bearing on the shaft go into the opening of the main body.'],
         notes: [{kind: 'tip', title: 'Held by later screws', text: 'In the CAD no screw joins these two parts alone. The pivot screw of the guidler holds the motor plate, and in the final assembly the two motor screws do.'}]
       },
@@ -158,7 +156,7 @@ module.exports = {
       {
         id: 'ext-guidler-in', section: 'Install the Extruder Guidler', title: 'Guidler', guideSection: 2, guideSteps: [5],
         bench: housing, view: GUIDLER_FROM_BEHIND,
-        movers: move(guidler, [0, 40, 0]).map(m => ({...m, again: true})),
+        movers: carried(move(guidler, [0, 40, 0])),
         text: ['Slide the guidler into the open side of the main body, its idler gear toward the primary gear.'],
         notes: [{kind: 'tip', title: 'A close fit in the CAD', text: 'A boss on top of the guidler runs in a groove under the motor plate that curves about the pivot. The straight path drawn here cuts the wall of that groove by about a millimetre.'}]
       },

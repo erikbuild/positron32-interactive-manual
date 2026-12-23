@@ -19,6 +19,8 @@ function helpers(asm) {
   const I = asm.instances;
   const center = i => I[i].bbox[0].map((v, k) => (v + I[i].bbox[1][k]) / 2);
   const inside = (c, i, m = 0.5) => c.every((v, k) => v > I[i].bbox[0][k] - m && v < I[i].bbox[1][k] + m);
+  // Instance `i` stands in the footprint of instance `host`: seen from above, its centre lies inside the host's box.
+  const over = (host, i) => [0, 1].every(k => center(i)[k] > I[host].bbox[0][k] && center(i)[k] < I[host].bbox[1][k]);
   const volume = i => I[i].bbox[1].reduce((s, v, k) => s * (v - I[i].bbox[0][k]), 1);
   // The volume the solid encloses (mm³), from its mesh. It does not change with where the solid
   // is placed or mirrored, so it tells apart variants the CAD names alike and stacks in one place.
@@ -31,14 +33,27 @@ function helpers(asm) {
     }
     return Math.abs(six) / 6;
   };
+  // A comparator for `sort`, by the volume the solids enclose: the smallest first.
+  const smallestFirst = (a, b) => meshVolume(a) - meshVolume(b);
   const pick = (re, n) => {
     const out = I.map((_, i) => i).filter(i => re.test(I[i].path.join('/')));
     if (n !== undefined && out.length !== n) throw Error(`${re}: expected ${n} instances, found ${out.length}`);
     return out;
   };
+  // A pick for one subtree of the CAD: the path goes on from `subtree`, and both are written as text.
+  const pickIn = subtree => (path, n) => pick(new RegExp(subtree + path), n);
+  // A list that has to hold exactly `n` entries, such as a pick narrowed by a filter. `what` names it in the error.
+  const exactly = (list, n, what) => { if (list.length !== n) throw Error(`${what}: expected ${n}, found ${list.length}`); return list; };
   // The one instance of `re` nearest to a point (mm), for parts the CAD names alike.
   const at = (re, p) => pick(re).sort((a, b) => dist(center(a), p) - dist(center(b), p))[0];
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  // Comparators for `sort`, by where two instances are: hardware is numbered by its place. Places are
+  // compared to a tenth of a millimetre. Instances that share a place in the direction of a comparator
+  // follow from the front to the back, then from left to right, then from the bottom up.
+  const tenths = (i, k) => Math.round(center(i)[k] * 10);
+  const frontToBack = (a, b) => tenths(a, 1) - tenths(b, 1) || tenths(a, 0) - tenths(b, 0) || tenths(a, 2) - tenths(b, 2);
+  const leftToRight = (a, b) => tenths(a, 0) - tenths(b, 0) || frontToBack(a, b);
+  const bottomUp = (a, b) => tenths(a, 2) - tenths(b, 2) || frontToBack(a, b);
 
   const parts = [], used = new Set();
   const leftOut = [], omitted = new Set();
@@ -72,6 +87,8 @@ function helpers(asm) {
     }
   };
   const part = id => { const p = parts.find(q => q.id === id); if (!p) throw Error(`unknown part ${id}`); return p; };
+  // The first instance of a part.
+  const solidOf = id => part(id).inst[0];
   // Hardware gets one part per instance, so each piece can travel along its own axis.
   const each = (prefix, name, list, kind, extra = {}) => list.map((i, n) => add(`${prefix}-${n + 1}`, name, i, kind, typeof extra === 'function' ? extra(i) : extra));
   // Parent = the smallest listed host whose box holds the piece's centre.
@@ -85,6 +102,22 @@ function helpers(asm) {
   // same offset (mm). `phase` orders the motion and `gap` staggers the parts within a phase.
   const auto = (ids, phase = 0, gap = 0.08, start = 0) => ids.map((id, n) => ({id, vec: 'auto', phase, delay: start + n * gap}));
   const move = (ids, vec, phase = 0, gap = 0.1, start = 0) => [].concat(ids).map((id, n) => ({id, vec, phase, delay: start + n * gap}));
+  // The offset of `mm` millimetres in the direction `dir`, to a hundredth: a vector for `move` that follows no axis.
+  const along = (dir, mm) => dir.map(v => +(v * mm / Math.hypot(...dir)).toFixed(2));
+  // A part an earlier step built moves a second time when it is carried on: onto the printer, or
+  // onto another part on the bench. `carried` marks the movers of such a part.
+  const carried = movers => movers.map(m => ({...m, again: true}));
+  // Movers for nuts that go into a slot of an upright part at one of its ends and slide to their place:
+  // `host` is an instance of that part, `end` its 'top' or its 'bottom'. They wait in a row beyond that
+  // end, the nut that goes in deepest nearest to it.
+  const slideIn = (ids, host, end) => {
+    const [edge, away] = end === 'top' ? [I[host].bbox[1][2], 1] : [I[host].bbox[0][2], -1];
+    const height = id => center(solidOf(id))[2];
+    return [...ids].sort((a, b) => away * (height(a) - height(b))).flatMap((id, k) => move(id, [0, 0, Math.round(edge + away * (15 + 15 * k) - height(id))], 0, 0, 0.12 * k));
+  };
+
+  // The fields of a step that cite step `n` of one section of the guide. `section` is the title the guide gives that step.
+  const guideStepIn = guideSection => (section, n) => ({section, guideSection, guideSteps: [n]});
 
   const kinds = {
     plate: 'Machined plates and blocks', extrusion: 'Extrusion', primary: 'Printed, primary colour', accent: 'Printed, accent colour',
@@ -100,7 +133,7 @@ function helpers(asm) {
   // The instances that are in no part and were not left out.
   const unaccounted = () => I.map((_, i) => i).filter(i => !used.has(i) && !omitted.has(i));
 
-  return {asm, I, pick, free, at, center, inside, volume, meshVolume, dist, add, each, leaveOut, leftOut, unaccounted, hostOf, part, parts, kinds, auto, move, assemblies};
+  return {asm, I, pick, pickIn, exactly, free, at, center, inside, over, volume, meshVolume, dist, leftToRight, frontToBack, bottomUp, smallestFirst, add, each, leaveOut, leftOut, unaccounted, hostOf, part, solidOf, parts, kinds, auto, move, along, carried, slideIn, guideStepIn, assemblies};
 }
 
 // options.chaptersDir: where the chapter modules are (default tools/chapters).

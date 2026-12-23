@@ -3,15 +3,11 @@
 
 module.exports = {
   chapter: 'Z Column',
-  steps: ({I, pick, add, each, center, inside, hostOf, part, auto, move, assemblies}) => {
-    const col = (name, n) => pick(new RegExp('Z-Axis Assembly:1/' + name), n);
-    const bed = (name, n) => pick(new RegExp('Bed Assembly:1/' + name), n);
+  steps: ({I, pick, pickIn, exactly, center, inside, leftToRight, frontToBack, bottomUp, add, each, hostOf, solidOf, auto, move, carried, slideIn, guideStepIn, assemblies}) => {
+    const col = pickIn('Z-Axis Assembly:1/');
+    const bed = pickIn('Bed Assembly:1/');
     const latch = (name, n) => col('Steve Idler Latch v32 v1:1/' + name, n);
     const holder = (name, n) => col('Lip Spool Holder:1/' + name, n);
-    const exactly = (list, n, what) => { if (list.length !== n) throw Error(`${what}: expected ${n}, found ${list.length}`); return list; };
-    const bottomUp = (a, b) => center(a)[2] - center(b)[2];
-    const leftToRight = (a, b) => center(a)[0] - center(b)[0];
-    const frontToBack = (a, b) => center(a)[1] - center(b)[1];
     const REPOSITORY = 'https://github.com/Positron3D/Positron/';
     const TENSION_ARM = REPOSITORY + 'blob/75ac17a/Printed%20Parts%20%26%20CAD%20Models/Current%20Release%20Printed%20Parts/Bed/New%20Z%20Tension%20Arm.md';
     const LIP_SPOOL_HOLDER = REPOSITORY + 'tree/75ac17a/Printer%20Mods/Spool%20Holders/Lip%20Spool%20Holder';
@@ -20,7 +16,6 @@ module.exports = {
     // The column: the extrusion stands upright, the rail on its front face. Its slots take the nuts.
     const extrusionSolid = col('Z Axis Extrusion \\[COTS\\+CNC\\]:1/1030 extruded aluminum', 1)[0];
     const extrusion = add('zcol-extrusion', '1030 extrusion', extrusionSolid, 'extrusion');
-    const [bottomEnd, topEnd] = [I[extrusionSolid].bbox[0][2], I[extrusionSolid].bbox[1][2]];
     const leftOfColumn = i => center(i)[0] < center(extrusionSolid)[0];
     const tnuts = each('zcol-tnut', 'M3 roll-in nut', col('M3 Roll-in T-Nut', 7).sort(bottomUp), 'tnut', {parent: extrusion});
     const rail = add('zcol-rail', 'Linear rail', col('Linear Rail MGW9C:1/', 10), 'rail', {parent: extrusion});
@@ -93,7 +88,7 @@ module.exports = {
     const holderBearing = add('zcol-holder-bearing', '608 bearing', holder('5972K501_Ball Bearing', 13), 'bearing', {parent: cap});
     // A screw of the holder is two solids, a head and a shank. The shank comes first: it gives the axis.
     const holderScrewSolids = holder('M3x10 FHCS', 6).sort((a, b) => I[b].bbox[1][1] - I[b].bbox[0][1] - (I[a].bbox[1][1] - I[a].bbox[0][1]));
-    const shanks = holderScrewSolids.slice(0, 3).sort((a, b) => leftToRight(a, b) || bottomUp(a, b));
+    const shanks = holderScrewSolids.slice(0, 3).sort(leftToRight);
     const headOf = shank => exactly(holderScrewSolids.slice(3).filter(i => Math.hypot(center(i)[0] - center(shank)[0], center(i)[2] - center(shank)[2]) < 1), 1, 'head of a screw of the lip spool holder')[0];
     const holderScrews = shanks.map((shank, k) => add(`zcol-holder-screw-${k + 1}`, 'M3x10 FHCS', [shank, headOf(shank)], 'bolt', {parent: cap}));
     // No guide has the shim that lies between the carriage of the rail and the bed carriage block.
@@ -103,7 +98,7 @@ module.exports = {
     // the CAD files with the extruder. Each screw passes through one printed part of the extruder.
     const extruder = assemblies.extruder;
     const extruderNuts = each('zcol-extruder-nut', 'M4 hex nut', pick(/Extruder BETA v1\.1:1\/.*M4 Nut/, 2).sort(bottomUp), 'nut', {parent: extrusion});
-    const extruderHosts = ['ext-main-body', 'ext-motor-plate'].map(id => [id, part(id).inst[0]]);
+    const extruderHosts = ['ext-main-body', 'ext-motor-plate'].map(id => [id, solidOf(id)]);
     const extruderScrews = each('zcol-extruder-screw', 'M4x10 BHCS', pick(/Extruder BETA v1\.1:1\/.*M4x10 BHCS/, 2).sort(bottomUp), 'bolt', i => ({parent: hostOf(i, extruderHosts)}));
 
     // The roots of the column in the order they come together. Each list is the bench of the steps
@@ -117,20 +112,11 @@ module.exports = {
     const column = [...withPlate, ...extruder];
     assemblies.zColumn = column;
 
-    // Nuts that go into a slot of the extrusion at one of its ends and slide to their place. They wait
-    // in a row beyond that end, the nut that goes in deepest nearest to it.
-    const slideIn = (nuts, end) => {
-      const [edge, away] = end === 'top' ? [topEnd, 1] : [bottomEnd, -1];
-      const height = id => center(part(id).inst[0])[2];
-      return [...nuts].sort((a, b) => away * (height(a) - height(b))).flatMap((id, k) => move(id, [0, 0, Math.round(edge + away * (15 + 15 * k) - height(id))], 0, 0, 0.12 * k));
-    };
-    const carriedOn = (ids, vec, phase = 0) => move(ids, vec, phase).map(m => ({...m, again: true}));
-
     const FROM_FRONT_RIGHT = {az: -55, el: 15};
     const FROM_FRONT_LEFT = {az: -125, el: 15};
     const FROM_LEFT = {az: -160, el: 12};
     const FROM_BEHIND = {az: 115, el: 25};
-    const guide = (section, n) => ({section, guideSection: 2, guideSteps: [n]});
+    const guide = guideStepIn(2);
     const JOINT_PLATE = guide('Assembling the Left Z Joint Plate', 1);
     const IDLER_LATCH = guide('Assembling the Z Idler Latch', 2);
     const SLIDING_BLOCK = guide('Prepare the Z Sliding Idler Block', 3);
@@ -252,7 +238,7 @@ module.exports = {
       {
         id: 'zcol-tnuts', ...guide('Load T-nuts', 5), title: 'Roll-in nuts',
         bench: [extrusion], view: FROM_FRONT_RIGHT,
-        movers: slideIn(tnuts, 'top'),
+        movers: slideIn(tnuts, extrusionSolid, 'top'),
         text: ['Slide seven M3 roll-in nuts into the slot in the wide face of the 1030 extrusion.']
       },
       {
@@ -300,7 +286,7 @@ module.exports = {
       {
         id: 'zcol-carriage', ...CARRIAGE, title: 'Bed carriage block',
         bench: [extrusion], view: FROM_FRONT_RIGHT,
-        movers: carriedOn(carriage, [0, -70, 0]),
+        movers: carried(move(carriage, [0, -70, 0])),
         text: ['Seat the bed carriage block on the carriage of the linear rail, the spacer toward the carriage.']
       },
       {
@@ -319,7 +305,7 @@ module.exports = {
       {
         id: 'zcol-retainer', ...RETAINER, title: 'Z belt retainer block',
         bench: withCarriage, view: FROM_FRONT_LEFT,
-        movers: carriedOn(retainer, [-50, 0, 0]),
+        movers: carried(move(retainer, [-50, 0, 0])),
         text: ['Hold the Z belt retainer block against the bed carriage block, on its left, so that its two through holes meet the holes in the side of the carriage block.']
       },
       {
@@ -331,7 +317,7 @@ module.exports = {
       {
         id: 'zcol-stop-nut', ...IDLER_BLOCK, title: 'Nut for the tension stop',
         bench: withRetainer, view: FROM_LEFT,
-        movers: slideIn([stopNut], 'top'),
+        movers: slideIn([stopNut], extrusionSolid, 'top'),
         text: ['Slide an M4 hex nut into the slot on the left side of the extrusion, to about 88 mm from its top end.']
       },
       {
@@ -343,7 +329,7 @@ module.exports = {
       {
         id: 'zcol-latch', ...IDLER_BLOCK, title: 'Tension arm',
         bench: withRetainer, view: FROM_LEFT,
-        movers: carriedOn(arm, [-40, 0, 0]),
+        movers: carried(move(arm, [-40, 0, 0])),
         text: ['Set the Z tension arm onto the pivot, its ball toward the top end of the extrusion.']
       },
       {
@@ -368,14 +354,14 @@ module.exports = {
       {
         id: 'zcol-slider', ...IDLER_BLOCK, title: 'Spring and sliding idler block',
         bench: withArm, view: FROM_LEFT,
-        movers: [...move(sliderSpring, [0, 0, 85]), ...carriedOn(slider, [0, 0, 100], 1)],
+        movers: [...move(sliderSpring, [0, 0, 85]), ...carried(move(slider, [0, 0, 100], 1))],
         text: ['Drop the 0.7x5x50mm spring into the slot from the top end of the extrusion.', 'Slide the Z sliding idler block into the slot after it, its idler on the left.'],
         notes: [{kind: 'tip', title: 'Spring at full length', text: 'The CAD draws the spring at its full length of 50 mm, so that it reaches into the pivot. On the printer it is pressed together between the pivot and the block.'}]
       },
       {
         id: 'zcol-cap', ...STOPPER, title: 'Lip spool holder',
         bench: withSlider, view: {az: 30, el: 25},
-        movers: [...carriedOn(cap, [0, 0, 45]), ...move([cradle, holderBearing, ...holderScrews], [0, 0, 0], 0, 0)],
+        movers: [...carried(move(cap, [0, 0, 45])), ...move([cradle, holderBearing, ...holderScrews], [0, 0, 0], 0, 0)],
         text: ['Set the Lip Spool Holder on the top end of the extrusion: its keystone part caps the extrusion, behind and over the end of the rail.'],
         notes: [{
           kind: 'tip', title: 'Differs from the guide',
@@ -393,13 +379,13 @@ module.exports = {
       {
         id: 'zcol-joint-nuts', ...JOINT, title: 'Nuts for the joint plate',
         bench: withCap, view: FROM_LEFT,
-        movers: slideIn(jointNuts, 'bottom'),
+        movers: slideIn(jointNuts, extrusionSolid, 'bottom'),
         text: ['Slide three M4 hex nuts into the slot on the left side of the extrusion, from its bottom end.']
       },
       {
         id: 'zcol-joint-plate', ...JOINT, title: 'Left Z joint plate',
         bench: withCap, view: FROM_LEFT,
-        movers: carriedOn(plate, [-60, 0, 0]),
+        movers: carried(move(plate, [-60, 0, 0])),
         text: ['Hold the left Z joint plate against the left side of the extrusion, its idlers outward, and line up its three holes with the nuts.']
       },
       {
@@ -411,7 +397,7 @@ module.exports = {
       {
         id: 'zcol-extruder-nuts', ...guide('Insert the Bed Cable Guide', 12), title: 'Cable guide and nuts',
         bench: withPlate, view: {az: -20, el: 12},
-        movers: slideIn(extruderNuts, 'bottom'),
+        movers: slideIn(extruderNuts, extrusionSolid, 'bottom'),
         text: ['Slide the bed cable guide, a printed part, into the slot on the right side of the extrusion.', 'Slide two M4 hex nuts into the same slot after it.'],
         notes: [{kind: 'tip', title: 'Cable guide not drawn', text: 'The CAD has no bed cable guide. LDO\'s guide shows it high up in the slot on the right side, above the place of the extruder.'}],
         extras: [{name: 'Bed cable guide', qty: 1, kind: 'accent'}]
@@ -419,7 +405,7 @@ module.exports = {
       {
         id: 'zcol-extruder', ...EXTRUDER, title: 'Extruder',
         bench: column, view: {az: -45, el: 15},
-        movers: carriedOn(extruder, [70, 0, 0]),
+        movers: carried(move(extruder, [70, 0, 0])),
         text: ['Hold the extruder against the right side of the extrusion, over the two nuts.', 'Set the underside of its main body 30 mm above the bottom end of the extrusion.']
       },
       {

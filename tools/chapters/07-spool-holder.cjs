@@ -3,11 +3,11 @@
 
 module.exports = {
   chapter: 'Spool Holder',
-  steps: ({pick, add, each, meshVolume, move, assemblies}) => {
+  steps: ({pick, smallestFirst, add, each, move, assemblies}) => {
     // The CAD names the three printed bodies of a holder alike. Their volumes tell them apart:
     // part A is the small cap, part C the cap with the tail, part B the arm.
     const holder = (n, re, outward) => {
-      const [a, c, b] = pick(new RegExp(re + '/PV3 Portable Spool Holder \\[3DP\\]'), 3).sort((p, q) => meshVolume(p) - meshVolume(q));
+      const [a, c, b] = pick(new RegExp(re + '/PV3 Portable Spool Holder \\[3DP\\]'), 3).sort(smallestFirst);
       const arm = add(`spool-b-${n}`, 'Spool holder part B', b, 'primary');
       return {
         arm, outward,

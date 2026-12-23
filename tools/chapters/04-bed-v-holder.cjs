@@ -5,13 +5,13 @@ const WIKI = 'https://wiki.positron3d.com/en/Printers/Positron/Assembly/04BedVHo
 
 module.exports = {
   chapter: 'Bed V Holder',
-  steps: ({pick, add, each, leaveOut, center, dist, meshVolume, auto, move, assemblies}) => {
+  steps: ({pick, center, dist, leftToRight, smallestFirst, add, each, leaveOut, auto, move, carried, assemblies}) => {
     const BED = 'Bed Assembly:1/';
     const holder = add('vh-holder', 'Bed V holder', pick(new RegExp(BED + 'V Holder \\[CNC\\]'), 1), 'plate');
 
     // The CAD draws each retainer ring as two solids of one name: the ring, and the support printed into
     // its opening. The support is by far the smaller of the two, and it is removed before assembly.
-    const ringSolids = pick(new RegExp(BED + 'bed_spring_retainer_ring'), 4).sort((a, b) => meshVolume(a) - meshVolume(b));
+    const ringSolids = pick(new RegExp(BED + 'bed_spring_retainer_ring'), 4).sort(smallestFirst);
     leaveOut(ringSolids.slice(0, 2), 'the support printed into the opening of the bed spring retainer ring: removed before assembly');
     const rings = ringSolids.slice(2);
 
@@ -20,8 +20,7 @@ module.exports = {
     const beside = (list, standoff) => [...list].sort((a, b) => dist(center(a), center(standoff)) - dist(center(b), center(standoff)))[0];
     const discScrews = pick(new RegExp(BED + 'M3x3 Disc Head Screw'), 2);
     const springs = pick(new RegExp(BED + 'Spring 1x8x10'), 2);
-    const fromLeft = (a, b) => center(a)[0] - center(b)[0];
-    const legs = pick(new RegExp(BED + 'M3x22 Standoff'), 2).sort(fromLeft).map((solid, k) => {
+    const legs = pick(new RegExp(BED + 'M3x22 Standoff'), 2).sort(leftToRight).map((solid, k) => {
       const n = k + 1;
       const standoff = add(`vh-standoff-${n}`, 'M3x22 standoff', solid, 'standoff');
       return {
@@ -35,7 +34,7 @@ module.exports = {
       };
     });
     const standoffs = legs.map(l => l.standoff);
-    const thumbscrewSolids = pick(new RegExp(BED + 'Thumbscrew M3x12'), 2).sort(fromLeft);
+    const thumbscrewSolids = pick(new RegExp(BED + 'Thumbscrew M3x12'), 2).sort(leftToRight);
     const thumbscrews = each('vh-thumbscrew', 'M3x12 thumbscrew', thumbscrewSolids, 'bolt', {parent: holder});
 
     const roots = [holder, ...standoffs];
@@ -83,7 +82,7 @@ module.exports = {
       {
         id: 'vh-fasten', section: 'Fasten the Standoffs', title: 'Standoffs', guideSection: 2, guideSteps: [3],
         bench: [holder], view: {az: -120, el: 12},
-        movers: move(standoffs, [0, 0, -45], 0, 0.15).map(m => ({...m, again: true})),
+        movers: carried(move(standoffs, [0, 0, -45], 0, 0.15)),
         text: [
           'Fit the free end of each assembled standoff into the pocket under a thumbscrew.',
           'Tighten the thumbscrews into the standoffs.'

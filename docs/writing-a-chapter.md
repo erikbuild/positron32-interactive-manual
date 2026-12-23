@@ -76,17 +76,29 @@ two files.
 | helper | meaning |
 |---|---|
 | `pick(re, n)` | instance indices whose `path.join('/')` matches `re`. throws unless exactly `n` are found (when `n` is given). always give `n` |
+| `pickIn(subtree)` | a `pick` for one subtree, with paths written as text: `pickIn('A:1/')('B', n)` is `pick(/A:1\/B/, n)`. `pickIn('')` picks anywhere in the CAD |
 | `free(re, n)` | like `pick`, but only instances no earlier part has taken and none that was left out |
+| `exactly(list, n, what)` | the list, when it holds exactly `n` entries. throws otherwise and names `what`. for a pick narrowed by a filter |
 | `at(re, [x, y, z])` | the instance of `re` nearest to a point |
 | `center(i)`, `inside(c, i, m)`, `volume(i)`, `dist(a, b)` | geometry on instance bounding boxes |
+| `over(host, i)` | whether instance `i` stands in the footprint of instance `host`: seen from above, its centre lies inside the host's box |
 | `meshVolume(i)` | the volume the solid encloses, in mm³. it does not change with placement or mirroring, so it tells apart solids the CAD names alike. never choose among such solids by their position in the list |
+| `smallestFirst` | comparator for `sort`: by `meshVolume`, the smallest solid first |
+| `leftToRight` | comparator for `sort`: instances from the left, by the centres of their boxes to a tenth of a millimetre. those in one column follow from the front to the back, then from the bottom up |
+| `frontToBack` | the same from the front. those in one row follow from left to right, then from the bottom up |
+| `bottomUp` | the same from the bottom. those at one height follow from the front to the back, then from left to right |
 | `add(id, name, inst, kind, extra)` | adds one part, which may span several instances. returns the id. `extra` can hold `{parent, note}` |
 | `each(prefix, name, list, kind, extra)` | one part per instance, for hardware. ids are `prefix-1..n`. `extra` may be a function of the instance |
 | `leaveOut(inst, reason)` | marks instances the manual does not draw: a prop, a duplicate, a printed-in support. the reason is required |
 | `hostOf(i, [[partId, inst], ...])` | the smallest host whose box contains the instance's centre. use it to set `parent` |
-| `part(id)` | the part record. `part(id).inst[0]` is its first instance |
+| `part(id)` | the part record |
+| `solidOf(id)` | the first instance of a part: `part(id).inst[0]` |
 | `auto(ids, phase, gap, start)` | movers along each fastener's own axis. for screws and inserts only (kind `bolt` or `insert`) |
 | `move(ids, [dx, dy, dz], phase, gap, start)` | movers with a fixed vector in mm: the offset the part starts from |
+| `along(dir, mm)` | the offset of `mm` millimetres in the direction `dir`, to a hundredth: a vector for `move` that follows no axis |
+| `carried(movers)` | the movers marked `again`, for a part an earlier step built: `carried(move(ids, vec))` |
+| `slideIn(ids, host, end)` | movers for nuts that go into a slot of an upright part at its `'top'` or `'bottom'` end and slide to their place. `host` is an instance of that part. they wait in a row beyond that end |
+| `guideStepIn(guideSection)` | cites steps of one section of the guide: `guideStepIn(2)('Install the Extruder', 13)` is `{section: 'Install the Extruder', guideSection: 2, guideSteps: [13]}`. spread it into a step |
 | `assemblies` | sub-assemblies finished for a later chapter to carry on: `assemblies.name = [root part ids]` |
 | `I` | the instances, for `I[i].name`, `I[i].path`, `I[i].bbox` |
 
@@ -124,7 +136,7 @@ two files.
 
 - **visibility:** a part appears from the step that moves it. in a step without `bench`, everything on the printer so far shows. in a bench step only the bench parts, what they carry, and the movers show
 - **every part needs a step:** it is either moved in by exactly one step, or it is in the `bench` list of a step (the piece the work starts from)
-- **carrying a finished sub-assembly on:** a part is installed by one step only, so the later step uses movers marked `again`: `move(ids, vec).map(m => ({...m, again: true}))`. move the roots of the sub-assembly: the children follow through `parent`. the chapter that builds the sub-assembly publishes its roots in `assemblies`
+- **carrying a finished sub-assembly on:** a part is installed by one step only, so the later step uses movers marked `again`: `carried(move(ids, vec))`. move the roots of the sub-assembly: the children follow through `parent`. the chapter that builds the sub-assembly publishes its roots in `assemblies`
 - **a sub-assembly stays off the printer** until a step without `bench` moves it with `again`. every part without a parent that is built on the bench needs such a step, or it shows on the printer from the next printer step on. `tests/coverage.test.cjs` checks it
 - **moving a built part again on the bench:** the same `again` movers in a bench step, for example the extruder going onto the Z column
 - **a parent and its child in one step:** when both are movers in different phases, the child drifts by the parent's vector during the parent's phase. put them in separate steps, or move only the parent

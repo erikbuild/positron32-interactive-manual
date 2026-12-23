@@ -3,7 +3,7 @@
 
 module.exports = {
   chapter: 'Touch Panel',
-  steps: ({pick, add, each, center, auto, move, assemblies, I}) => {
+  steps: ({I, pick, center, leftToRight, add, each, auto, move, along, assemblies}) => {
     const solid = name => pick(new RegExp('Touchscreen Assembly:1/' + name + ':1$'), 1)[0];
     const display = solid('Display');
 
@@ -18,18 +18,17 @@ module.exports = {
     // screws of the cover stand sit beside the screen, and the hardware of the back plate lies in two
     // rows of two, along the top edge of the panel and along the bottom edge: above and below the middle
     // of the display. `rows` makes one part of each solid, numbered from the left within its row.
-    const fromLeft = (a, b) => center(a)[0] - center(b)[0];
     const besideScreen = i => center(i)[0] < I[display].bbox[0][0] || center(i)[0] > I[display].bbox[1][0];
     const rows = (prefix, name, solids, kind, parent) => {
       const top = solids.filter(i => center(i)[2] > center(display)[2]), bottom = solids.filter(i => !top.includes(i));
       if (top.length !== 2 || bottom.length !== 2) throw Error(`${prefix}: expected a top row and a bottom row of two, found ${top.length} and ${bottom.length}`);
       return {top: each(`${prefix}-top`, name, top, kind, {parent}), bottom: each(`${prefix}-bottom`, name, bottom, kind, {parent})};
     };
-    const inserts = rows('touch-insert', 'M2.5x4x3 heat set insert', pick(/Touchscreen Assembly:1\/M2\.5x4x3 Heatset Insert Brass[^/]*$/, 4).sort(fromLeft), 'insert', backPlate);
+    const inserts = rows('touch-insert', 'M2.5x4x3 heat set insert', pick(/Touchscreen Assembly:1\/M2\.5x4x3 Heatset Insert Brass[^/]*$/, 4).sort(leftToRight), 'insert', backPlate);
     // The CAD names the screws M2.5x6 BHCS and draws them with a countersunk head. They carry the name
     // of LDO's guide, which their shape agrees with.
     const SCREW = 'M2.5x6 FHCS';
-    const screws = pick(/Touchscreen Assembly:1\/M2\.5x6 BHCS[^/]*$/, 6).sort(fromLeft);
+    const screws = pick(/Touchscreen Assembly:1\/M2\.5x6 BHCS[^/]*$/, 6).sort(leftToRight);
     const coverScrews = rows('touch-cover-screw', SCREW, screws.filter(i => !besideScreen(i)), 'bolt', enclosure);
     const standScrews = each('touch-stand-screw', SCREW, screws.filter(besideScreen), 'bolt', {parent: stand});
     if (standScrews.length !== 2) throw Error(`touch-stand-screw: expected two screws beside the screen, found ${standScrews.length}`);
@@ -38,7 +37,6 @@ module.exports = {
     // UP runs up the screen, BACK points out of the back of the enclosure.
     const TILT = 40 * Math.PI / 180;
     const UP = [0, Math.cos(TILT), Math.sin(TILT)], BACK = [0, Math.sin(TILT), -Math.cos(TILT)];
-    const along = (dir, mm) => dir.map(v => +(v * mm).toFixed(2));
     // The inserts and screws of the back plate lie along the screen, where `auto` does not find their
     // axis. They come from above in the top row and from below in the bottom row.
     const intoEdges = (hardware, mm) => [...move(hardware.top, along(UP, mm), 0, 0.125), ...move(hardware.bottom, along(UP, -mm), 0, 0.125, 0.25)];

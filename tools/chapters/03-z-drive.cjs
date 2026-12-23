@@ -3,13 +3,11 @@
 
 module.exports = {
   chapter: 'Z Drive',
-  steps: ({pick, add, each, leaveOut, center, inside, meshVolume, hostOf, auto, move, assemblies}) => {
-    const solids = (name, n) => pick(new RegExp('Motion Assembly:1/Z Drive Assembly:1/' + name), n);
-    const exactly = (list, n, what) => { if (list.length !== n) throw Error(`${what}: expected ${n}, found ${list.length}`); return list; };
+  steps: ({pickIn, exactly, center, inside, meshVolume, frontToBack, add, each, leaveOut, hostOf, auto, move, carried, assemblies}) => {
+    const solids = pickIn('Motion Assembly:1/Z Drive Assembly:1/');
     // The box of solid `host` holds the centre of solid `i`: a screw through an insert, a gear around its bearing.
     const holds = (host, i) => inside(center(i), host);
     const largestFirst = (a, b) => meshVolume(b) - meshVolume(a);
-    const frontToBack = (a, b) => center(a)[1] - center(b)[1];
     const topDown = (a, b) => center(b)[2] - center(a)[2];
     const rightToLeft = (a, b) => center(b)[0] - center(a)[0];
 
@@ -190,7 +188,7 @@ module.exports = {
       {
         id: 'zdrv-join', ...BELT, title: 'Outer housing on the main body',
         bench: [body], view: {az: -70, el: 40},
-        movers: move([housing], [-60, 0, 0]).map(m => ({...m, again: true})),
+        movers: carried(move([housing], [-60, 0, 0])),
         text: [
           'Set the outer housing on the main body. The pulley goes into the round pocket of the main body, and the bearing on the shaft end into its seat.',
           'Tighten the M3x20 BHCS of the idler into the insert of the outer housing.'
@@ -200,7 +198,7 @@ module.exports = {
       {
         id: 'zdrv-bracket', ...BRACKET, title: 'Motor bracket',
         bench: [housing, body], view: {az: -140, el: 25},
-        movers: move([bracket], [0, -40, 0]).map(m => ({...m, again: true})),
+        movers: carried(move([bracket], [0, -40, 0])),
         text: ['Lead the motor cable the way LDO\'s photo shows, before any screw goes in.', 'Set the motor bracket against the motor.'],
         notes: [{kind: 'tip', title: 'An earlier printed part in the photo', text: 'LDO\'s photo of the cable shows an earlier version of the printed parts. It is there for the path of the cable only.'}]
       },

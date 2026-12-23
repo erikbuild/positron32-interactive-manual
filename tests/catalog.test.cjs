@@ -103,6 +103,144 @@ test('move gives every part the same start offset, for one id or several', () =>
   assert.deepEqual(move(['a', 'b'], [10, 0, 0], 2, 0.5), [{id: 'a', vec: [10, 0, 0], phase: 2, delay: 0}, {id: 'b', vec: [10, 0, 0], phase: 2, delay: 0.5}]);
 });
 
+test('pickIn picks below one subtree of the CAD, from a path written as text', () => {
+  const {pickIn} = catalog.helpers(assembly());
+
+  const frame = pickIn('Frame:1/');
+
+  assert.deepEqual(frame('bracket', 1), [BRACKET]);
+  assert.deepEqual(frame(''), [PLATE, BRACKET]);
+  assert.deepEqual(frame('M3x10 SHCS'), []);
+  assert.throws(() => frame('plate', 2), /Frame:1\\\/plate\/: expected 2 instances, found 1/);
+});
+
+test('pickIn with an empty subtree picks anywhere in the CAD', () => {
+  const {pickIn} = catalog.helpers(assembly());
+
+  const anywhere = pickIn('');
+
+  assert.deepEqual(anywhere('Hardware:1/M3x10 SHCS', 2), [SCREW_IN_BRACKET, SCREW_IN_PLATE]);
+  assert.deepEqual(anywhere('Frame:1/' + 'bracket', 1), [BRACKET]);
+});
+
+test('exactly returns a list of the stated length and refuses any other, naming what was counted', () => {
+  const {pick, exactly} = catalog.helpers(assembly());
+  const inBracket = pick(/M3x10 SHCS/, 2).filter(i => i !== SCREW_IN_PLATE);
+
+  const counted = exactly(inBracket, 1, 'screws in the bracket');
+
+  assert.equal(counted, inBracket);
+  assert.throws(() => exactly(inBracket, 2, 'screws in the bracket'), /screws in the bracket: expected 2, found 1/);
+});
+
+// The fixture assembly with its wedge moved, so that it shares a place with other instances in one direction.
+const withWedgeAt = centre => {
+  const asm = assembly();
+  asm.instances[WEDGE].bbox = [centre.map(v => v - 3), centre.map(v => v + 3)];
+  return asm;
+};
+
+test('leftToRight orders instances from the left, and those in one column from the front to the back, then from the bottom up', () => {
+  const {leftToRight} = catalog.helpers(withWedgeAt([20, 10, 30]));
+
+  const ordered = [SCREW_IN_PLATE, BRACKET, SCREW_IN_BRACKET, WEDGE, PLATE].sort(leftToRight);
+
+  assert.deepEqual(ordered, [WEDGE, SCREW_IN_BRACKET, BRACKET, PLATE, SCREW_IN_PLATE]);
+});
+
+test('frontToBack orders instances from the front, and those in one row from left to right, then from the bottom up', () => {
+  const {frontToBack} = catalog.helpers(withWedgeAt([90, 20, 3]));
+
+  const ordered = [SCREW_IN_PLATE, PLATE, WEDGE, BRACKET, SCREW_IN_BRACKET].sort(frontToBack);
+
+  assert.deepEqual(ordered, [SCREW_IN_BRACKET, BRACKET, WEDGE, PLATE, SCREW_IN_PLATE]);
+});
+
+test('bottomUp orders instances from the bottom, and those at one height from the front to the back, then from left to right', () => {
+  const {bottomUp} = catalog.helpers(withWedgeAt([90, 20, 5]));
+
+  const ordered = [BRACKET, SCREW_IN_PLATE, PLATE, WEDGE, SCREW_IN_BRACKET].sort(bottomUp);
+
+  assert.deepEqual(ordered, [SCREW_IN_BRACKET, WEDGE, PLATE, SCREW_IN_PLATE, BRACKET]);
+});
+
+test('the comparators take places less than a tenth of a millimetre apart for one place', () => {
+  const {leftToRight} = catalog.helpers(withWedgeAt([20.04, 10, 30]));
+
+  const ordered = [BRACKET, SCREW_IN_BRACKET, WEDGE].sort(leftToRight);
+
+  assert.deepEqual(ordered, [WEDGE, SCREW_IN_BRACKET, BRACKET]);
+});
+
+test('smallestFirst orders instances by the volume their solids enclose, not by the size of their boxes', () => {
+  const asm = assembly();
+  // A tetrahedron half as long as the wedge's stands in for the bracket's solid: it encloses 4.5, in the largest box but the plate's.
+  asm.protos.push({...asm.protos[asm.instances[WEDGE].proto], name: 'chip', position: [0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3]});
+  asm.instances[BRACKET].proto = asm.protos.length - 1;
+  const {smallestFirst} = catalog.helpers(asm);
+
+  const ordered = [WEDGE, BRACKET, SCREW_IN_PLATE].sort(smallestFirst);
+
+  assert.deepEqual(ordered, [SCREW_IN_PLATE, BRACKET, WEDGE]);
+});
+
+test('over tells whether an instance stands in the footprint of another, at any height', () => {
+  const {over, inside, center} = catalog.helpers(assembly());
+
+  assert.equal(over(BRACKET, SCREW_IN_BRACKET), true);
+  assert.equal(over(BRACKET, SCREW_IN_PLATE), false);
+  assert.equal(inside(center(BRACKET), PLATE), false);
+  assert.equal(over(PLATE, BRACKET), true);
+});
+
+test('solidOf returns the first instance of a part and refuses an unknown id', () => {
+  const {add, solidOf} = catalog.helpers(assembly());
+  add('screws', 'M3x10 SHCS', [SCREW_IN_PLATE, SCREW_IN_BRACKET], 'bolt');
+
+  assert.equal(solidOf('screws'), SCREW_IN_PLATE);
+  assert.throws(() => solidOf('missing'), /unknown part missing/);
+});
+
+test('carried marks movers as moving a part again, and leaves the movers it was given as they are', () => {
+  const {auto, move, carried} = catalog.helpers(assembly());
+  const movers = [...move('a', [0, 0, 50], 1), ...auto(['b'])];
+
+  const again = carried(movers);
+
+  assert.deepEqual(again, [{id: 'a', vec: [0, 0, 50], phase: 1, delay: 0, again: true}, {id: 'b', vec: 'auto', phase: 0, delay: 0, again: true}]);
+  assert.deepEqual(movers, [{id: 'a', vec: [0, 0, 50], phase: 1, delay: 0}, {id: 'b', vec: 'auto', phase: 0, delay: 0}]);
+});
+
+test('along gives the offset of a stated length in a direction, to a hundredth of a millimetre', () => {
+  const {along} = catalog.helpers(assembly());
+
+  assert.deepEqual(along([3, 4, 0], 10), [6, 8, 0]);
+  assert.deepEqual(along([-1, 1, 0], 30), [-21.21, 21.21, 0]);
+  assert.deepEqual(along([0, 0, 1], -45), [0, 0, -45]);
+});
+
+test('slideIn queues nuts beyond the end of the upright part they enter, the nut that goes in deepest nearest to it', () => {
+  const {add, slideIn} = catalog.helpers(withWedgeAt([20, 20, 30]));
+  add('low', 'M3 hex nut', SCREW_IN_BRACKET, 'nut');
+  add('high', 'M3 hex nut', WEDGE, 'nut');
+  const nuts = ['high', 'low'];
+
+  const fromTop = slideIn(nuts, BRACKET, 'top'), fromBottom = slideIn(nuts, BRACKET, 'bottom');
+
+  assert.deepEqual(fromTop, [{id: 'low', vec: [0, 0, 50], phase: 0, delay: 0}, {id: 'high', vec: [0, 0, 40], phase: 0, delay: 0.12}]);
+  assert.deepEqual(fromBottom, [{id: 'high', vec: [0, 0, -45], phase: 0, delay: 0}, {id: 'low', vec: [0, 0, -35], phase: 0, delay: 0.12}]);
+  assert.deepEqual(nuts, ['high', 'low']);
+});
+
+test('guideStepIn cites one step of a section of the guide, under the title the guide gives that step', () => {
+  const {guideStepIn} = catalog.helpers(assembly());
+
+  const installation = guideStepIn(2);
+
+  assert.deepEqual(installation('Install the Rail', 3), {section: 'Install the Rail', guideSection: 2, guideSteps: [3]});
+  assert.deepEqual(guideStepIn(1)('Parts to Print', 1), {section: 'Parts to Print', guideSection: 1, guideSteps: [1]});
+});
+
 test('chapters load in file order and tag their steps with the chapter title', () => {
   const {parts, steps, kinds} = catalog(assembly(), {chaptersDir, guides, only: null});
 
