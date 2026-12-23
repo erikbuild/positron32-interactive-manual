@@ -13,6 +13,9 @@
 - manual: chapter 02, Z Column (LDO guide 2): 38 steps. the extruder is carried onto the column. the CAD has the Lip Spool Holder mod where the guide has the Z top stopper, and a Z endstop shim the guide does not have: both are drawn where the CAD has them, with a note
 - manual: chapter 08, Base Plate (LDO guide 8): 79 steps, the printer itself. the motors, the side panels, the tensioner block and the front bumper are prepared on the bench and carried on, and the Z drive of chapter 03 is carried onto the plate
 - manual: chapter 09, Final Assembly (LDO guide 9): 48 steps. the Z column, the toolhead, the bed V holder, the touch panel and the spool holders are carried onto the printer, and the printer is complete: every one of the 5,070 CAD bodies is drawn or left out with a reason
+- manual: chapter 10, Folding (LDO guide 10): 11 steps that point at the parts each folding step handles. the page does not animate the fold
+- records: `docs/transcripts/00-whole-model.md` accounts for every body of the CAD, and `docs/guide-findings.md` lists where LDO's guides disagree with themselves or with the CAD, with the questions for the Positron team
+- docs: `README.md`, and the decisions and measurements of the build in `AGENTS.md`
 - page: under every step, the guide, section and step it is based on, linked to that section of LDO's guide
 - records: `docs/transcripts/07-spool-holder.md`, and `docs/writing-a-chapter.md` describes how a chapter is written and checked
 - build: `tests/coverage.test.cjs` checks the whole manual: all ten guides, every installation step cited, every CAD instance accounted for, every bench-built part carried onto the printer, one finale. it passes when the last chapter is written
@@ -27,6 +30,6 @@
 everything below is against the Prusawire interactive manual this project is copied from (see `CREDITS.md`).
 
 - chapters: a step names the section and the steps of LDO's guide it is based on (`guideSection`, `guideSteps`), in place of manual pages. `tools/guides.cjs` holds the ten guides with their step counts, and the build refuses a step that cites a step its guide does not have
-- build: `tools/hardware-names.cjs` says which solids the simplifier works on: the Positron's hardware by name, and its bought-in assemblies (circuit boards, motors, fans, the hotend, rails) by their place in the CAD tree. 3,351 meshes go from 2.02 million to 0.63 million triangles. printed parts, machined plates and blocks, the extrusion and the panels keep full detail
+- build: `tools/hardware-names.cjs` says which solids the simplifier works on: the Positron's hardware by name, and its bought-in assemblies (circuit boards, motors, fans, the hotend, rails) by their place in the CAD tree. 3,358 meshes go from 2.05 million to 0.64 million triangles. printed parts, machined plates and blocks, the extrusion and the panels keep full detail
 - parts list: the part kinds are the Positron's. machined plates and blocks, standoffs, springs and glass are kinds of their own, and there are no rods, shims, belts or printed tools
 - page, exports, social recording: the Positron's name, links and credits. LDO's guides are named as the reference, and the CAD is credited under CC BY-SA 4.0. the source and canonical addresses in `tools/build-page.cjs` stay empty until the page has a home

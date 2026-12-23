@@ -86,7 +86,7 @@ one picture of the finished panel, standing on its cover stand. page step `touch
 - the heat sink of the touch control: not in the CAD. it is part of the bought-in unit, and no step installs it
 - the screwdriver from the kit: a tool, named in a note
 
-no CAD instance of `Touchscreen Assembly:1` is left out: all 3,352 are in parts.
+no CAD instance of `Touchscreen Assembly:1` is left out: all 3,358 are in parts.
 
 ## where the panel ends up
 

@@ -54,9 +54,9 @@ module.exports = {
 
     // The idler in the main body: an M3x20 BHCS through the wheel, a washer on either side.
     const [wheel] = solids('Z Idler Pulley Assembly:1/Z Idler', 1);
-    const idler = add('zdrv-idler', 'Idler', solids('Z Idler Pulley Assembly:1/', 3), 'motion',
+    const idler = add('zdrv-idler', '6mm idler', solids('Z Idler Pulley Assembly:1/', 3), 'motion',
       {parent: body, note: 'The wheel and the two 693ZZ bearings in it: one item in LDO\'s guide.'});
-    const washers = each('zdrv-washer', 'Washer', solids('Washer 5\\*3\\*0\\.5', 2).sort(rightToLeft), 'washer', {parent: body});
+    const washers = each('zdrv-washer', '3x5x0.5 washer', solids('Washer 5\\*3\\*0\\.5', 2).sort(rightToLeft), 'washer', {parent: body});
     // Two M3x20 BHCS: the one through the idler, and the one in the bottom middle hole of the main body.
     const longScrews = solids('M3x20 BHCS', 2);
     const [idlerScrewSolid] = exactly(longScrews.filter(s => holds(s, wheel)), 1, 'M3x20 BHCS through the idler');

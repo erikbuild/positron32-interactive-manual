@@ -246,11 +246,11 @@ no picture. two tips, which the page carries as notes on `final-complete`.
 ## not drawn
 
 - `olli3D_Fan Housing_REV A v2:1/olli3D Part Cooling Fan Nozzle_FDM_ver 04.6 v1:1`, the smaller of the two solids of that name: left out, a sheet across the inlet of the duct (see "CAD vs guide"). of the two the one that encloses less is left out
-- Z belt: not in the CAD. it is the 6mm belt of chapter 03, and `final-z-belt` lists it again
+- Z belt: not in the CAD. it is the 6mm belt of chapter 03, which lists it as an item. `final-z-belt` does not list it a second time
 - bed cable and bed cable guide: not in the CAD
 - zip tie: not in the CAD. one on `final-bed-cable`, counted in LDO's photo, one on `final-teflon-tube`
 - motor cable of the extruder motor: not in the CAD
-- XY belt: not in the CAD. `final-xy-belt` and `final-belt-tension` both list it
+- XY belt: not in the CAD. `final-xy-belt` lists it as an item, once
 - squaring jig: a printed tool, not in the CAD
 - the wires of the toolhead (hotend fan, part fan, thermistor, heater): not in the CAD
 - silicone strip: not in the CAD
