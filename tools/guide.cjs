@@ -3,6 +3,7 @@
 //
 // LDO's guide text and pictures state no license: build/ is not in git, and they stay there.
 // Usage: npm run guide
+//        node tools/guide.cjs <file of guides as JSON> <folder to write into>
 const fs = require('fs');
 const path = require('path');
 
@@ -54,6 +55,8 @@ async function download(guides, dir) {
     const pictures = new Set(sections(html).flatMap(section => [...section.matchAll(PICTURE)].map(picture => new URL(pictureAddress(picture[1]), guide.url).href)));
     for (const address of pictures) {
       const name = decodeURIComponent(path.posix.basename(new URL(address).pathname));
+      // The name comes from the page: it must not lead out of the pictures folder.
+      if (!name || name === '.' || name === '..' || /[\\/]/.test(name)) throw Error(`guide ${guide.number}, picture: ${address} is not a file name`);
       fs.writeFileSync(path.join(dir, 'pictures', nn, name), Buffer.from(await (await answered(address, `guide ${guide.number}, picture`)).arrayBuffer()));
     }
     const found = outline(html);
@@ -66,7 +69,9 @@ async function download(guides, dir) {
 module.exports = {outline, text, download};
 
 if (require.main === module) {
-  download(require('./guides.cjs'), path.join(__dirname, '../build/guide')).then(report => {
+  const [file, dir] = process.argv.slice(2);
+  const guides = file ? JSON.parse(fs.readFileSync(file, 'utf8')) : require('./guides.cjs');
+  download(guides, dir || path.join(__dirname, '../build/guide')).then(report => {
     for (const r of report) console.log(`guide ${r.number}, ${r.section}: ${r.found} steps, expected ${r.expected}${r.found === r.expected ? '' : '  <- differs'}`);
     if (report.some(r => r.found !== r.expected)) process.exitCode = 1;
   });

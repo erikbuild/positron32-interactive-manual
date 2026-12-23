@@ -44,3 +44,4 @@ found by the review of the finished branch.
 - page: the Configure panel described the build of the Prusawire. it names the Positron V3.2.2 build the CAD draws
 - page: a note with a link ran off the step card, up to 694 px wide, and was cut mid-sentence. notes wrap inside the card
 - page: the notice says that the page is not LDO's documentation
+- build: `npm run guide` refuses a picture address that leads out of its pictures folder, and its exit code is tested: the command takes a file of guides and a folder, so the test runs it against a local server

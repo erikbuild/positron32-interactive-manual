@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
+const {execFile} = require('node:child_process');
 const {outline, text, download} = require('../tools/guide.cjs');
 
 // A guide page of two sections and three steps. One picture goes through the page's image
@@ -109,4 +110,46 @@ test('a guide page that is not there is an error that names it', async t => {
   const missing = {...widget(site.origin, 2), url: `${site.origin}/guides/gone`};
 
   await assert.rejects(download([missing], scratch(t)), new RegExp(`guide 7: ${site.origin}/guides/gone answered 404`));
+});
+
+test('a picture whose address climbs out of the pictures folder is refused', async t => {
+  const page = origin => `<section id="section-1"><h2>1. Installation</h2><h3>Fit</h3><img src="${origin}/media/..%2F..%2Fescaped.webp"/></section>`;
+  const server = http.createServer((req, res) => { res.writeHead(200); res.end(req.url === '/guides/widget' ? page(`http://127.0.0.1:${server.address().port}`) : 'picture'); });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(done => { server.closeAllConnections(); server.close(done); }));
+  const dir = scratch(t);
+  const guide = {number: 7, title: 'Widget', url: `http://127.0.0.1:${server.address().port}/guides/widget`, sections: [{title: 'Installation', steps: 1}]};
+
+  await assert.rejects(download([guide], path.join(dir, 'out')), /guide 7, picture: .* is not a file name/);
+
+  assert.deepEqual(fs.readdirSync(dir), ['out']);
+  assert.deepEqual(fs.readdirSync(path.join(dir, 'out')).sort(), ['07.html', '07.txt', 'pictures']);
+});
+
+// Runs tools/guide.cjs as `npm run guide` does, on a file of guides and a folder to write into.
+// Resolves to {code, stdout}.
+function runGuide(guides, dir) {
+  const file = path.join(dir, 'guides.json');
+  fs.writeFileSync(file, JSON.stringify(guides));
+  return new Promise(resolve => execFile(process.execPath, [path.join(__dirname, '../tools/guide.cjs'), file, path.join(dir, 'out')], (error, stdout) => resolve({code: error ? error.code : 0, stdout})));
+}
+
+test('the guide command exits without an error when every section has the steps expected', async t => {
+  const site = await guideServer();
+  t.after(() => site.close());
+
+  const {code, stdout} = await runGuide([widget(site.origin, 2)], scratch(t));
+
+  assert.equal(code, 0);
+  assert.deepEqual(stdout.trim().split('\n'), ['guide 7, Parts to Print: 1 steps, expected 1', 'guide 7, Installation: 2 steps, expected 2']);
+});
+
+test('the guide command exits with an error and marks the section when a guide has changed', async t => {
+  const site = await guideServer();
+  t.after(() => site.close());
+
+  const {code, stdout} = await runGuide([widget(site.origin, 3)], scratch(t));
+
+  assert.equal(code, 1);
+  assert.deepEqual(stdout.trim().split('\n'), ['guide 7, Parts to Print: 1 steps, expected 1', 'guide 7, Installation: 2 steps, expected 3  <- differs']);
 });
