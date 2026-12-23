@@ -83,11 +83,11 @@ quantities agree: one M3x4x5 insert, four M2.5 inserts, four M2.5x6 FHCS, four M
 
 ## what stays for chapter 09
 
-the chapter takes 32 of the 646 instances of `Toolhead Assembly:1`. the other 614 are installed by guide 9 ("Route the Belt", "Install the Fan into the Enclosure", "Install the Toolhead", "Install Toolhead PCB"):
+the chapter takes 32 of the 713 instances of `Toolhead Assembly:1`. the other 681 are installed by guide 9 ("Route the Belt", "Install the Fan into the Enclosure", "Install the Toolhead", "Install Toolhead PCB"):
 
 | instances | count | where |
 |---|---|---|
-| `PV3 Toolhead PCB V1.4_20230511` | 585 | the toolhead board, on the right |
+| `PV3 Toolhead PCB V1.4_20230511` | 652 | the toolhead board, on the right |
 | `5015 Blower Fan` | 2 | in the fan housing |
 | `olli3D_Fan Housing_REV A` | 3 | between the plates |
 | `Toolhead Top Plate` | 1 | on the heatsink and the fan housing |
