@@ -33,3 +33,9 @@ everything below is against the Prusawire interactive manual this project is cop
 - build: `tools/hardware-names.cjs` says which solids the simplifier works on: the Positron's hardware by name, and its bought-in assemblies (circuit boards, motors, fans, the hotend, rails) by their place in the CAD tree. 3,358 meshes go from 2.05 million to 0.64 million triangles. printed parts, machined plates and blocks, the extrusion and the panels keep full detail
 - parts list: the part kinds are the Positron's. machined plates and blocks, standoffs, springs and glass are kinds of their own, and there are no rods, shims, belts or printed tools
 - page, exports, social recording: the Positron's name, links and credits. LDO's guides are named as the reference, and the CAD is credited under CC BY-SA 4.0. the source and canonical addresses in `tools/build-page.cjs` stay empty until the page has a home
+
+### fixed
+
+found by the review of the finished branch.
+
+- build: the CAD name repair decodes a name as a whole or not at all. two accented Latin letters next to each other (`Größe`) were read as a Chinese character

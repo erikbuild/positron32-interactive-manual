@@ -20,7 +20,8 @@ test('the CAD is the export of 2026-01-26 the chapters are pinned to', () => {
 });
 
 test('no component name is left in the broken encoding', () => {
-  const broken = assembly.instances.filter(i => i.path.some(name => /[\u00a1-\u00fe]{2}/.test(name)));
+  // The export has no name with a Latin-1 letter or sign of its own, so any such character is damage.
+  const broken = assembly.instances.filter(i => i.path.some(name => /[\u00a1-\u00fe]/.test(name)));
 
   assert.deepEqual([...new Set(broken.map(i => i.name))], []);
 });

@@ -103,6 +103,15 @@ test('a name with accented Latin letters or correct Chinese text is left alone',
   for (const name of ['Düse', 'Ø5 shaft ±0.1°', '顶杆堵头', 'M3x8 SHCS']) assert.equal(repaired(name), name);
 });
 
+test('accented Latin letters that stand next to each other are left alone', () => {
+  for (const name of ['Größe 5', 'Piñón 20T', 'Maß 45°±1°', 'Entrée éé']) assert.equal(repaired(name), name);
+});
+
+test('a name is repaired as a whole or not at all', () => {
+  // The second run has an odd length, so the name is not GB2312 read as Latin-1.
+  assert.equal(repaired('´òÓ¡ 45°'), '´òÓ¡ 45°');
+});
+
 test('a line break the export left inside a name is dropped', () => {
   assert.equal(repaired('\nPlanetary_Gear'), 'Planetary_Gear');
   assert.equal(repaired('Planetary_\r\nGearbox_Cover'), 'Planetary_Gearbox_Cover');
