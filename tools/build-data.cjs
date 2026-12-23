@@ -1,7 +1,8 @@
 // ABOUTME: Builds the embedded model for the interactive manual from the STEP-derived assembly:
 // ABOUTME: checks the catalog against the CAD, resolves the step movers and packs the geometry.
 //   build/assembly.json <- tools/step/convert_ocp.py (unique meshes + placed instances)
-// Output: build/model.json (parts, steps, fastener axes) and build/model.bin.gz.b64
+// Output: build/model.json (parts, steps, fastener axes), build/model.bin.gz.b64 and
+// build/accounting.json (what became of every CAD instance)
 // Usage: node tools/build-data.cjs   (BUILD_OUT=build/x writes model.* there instead of build/)
 const fs = require('fs');
 const path = require('path');
@@ -12,7 +13,7 @@ const root = path.join(__dirname, '..');
 const asm = JSON.parse(fs.readFileSync(path.join(root, 'build/assembly.json')));
 const out = path.join(root, process.env.BUILD_OUT || 'build');
 fs.mkdirSync(out, {recursive: true});
-const {parts, steps, kinds, guides} = require('./catalog.cjs')(asm);
+const {parts, steps, kinds, guides, leftOut, unaccounted} = require('./catalog.cjs')(asm);
 
 const boxOf = P => {
   const mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
@@ -58,6 +59,16 @@ for (const p of parts) {
   }
 }
 console.log(`catalog: ${parts.length} parts from ${usedBy.size} of ${asm.instances.length} CAD instances`);
+// What became of every CAD instance: drawn, left out with a reason, or not accounted for.
+const pathOf = i => asm.instances[i].path.join('/');
+const accounting = {
+  instances: asm.instances.length,
+  drawn: usedBy.size,
+  leftOut: leftOut.map(({inst, reason}) => ({path: pathOf(inst), reason})),
+  unaccounted: unaccounted.map(pathOf)
+};
+fs.writeFileSync(path.join(out, 'accounting.json'), JSON.stringify(accounting));
+console.log(`left out ${accounting.leftOut.length}, not accounted for ${accounting.unaccounted.length}`);
 
 // 3. Fastener axes. Axis-aligned parts show two equal box sides; others use PCA.
 function axisOf(P) {

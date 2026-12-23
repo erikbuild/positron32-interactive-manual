@@ -41,9 +41,11 @@ function helpers(asm) {
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
   const parts = [], used = new Set();
+  const leftOut = [], omitted = new Set();
   const add = (id, name, inst, kind, extra = {}) => {
     inst = [].concat(inst);
     if (inst.some(i => i === undefined)) throw Error(`${id}: missing instance`);
+    for (const i of inst) if (omitted.has(i)) throw Error(`${id}: instance ${i} was left out`);
     inst.forEach(i => used.add(i));
     parts.push({id, name, inst, kind, ...extra});
     return id;
@@ -51,9 +53,20 @@ function helpers(asm) {
   // Like pick, but only instances no earlier part has taken (shared pools of hardware
   // can serve several chapters).
   const free = (re, n) => {
-    const out = pick(re).filter(i => !used.has(i));
+    const out = pick(re).filter(i => !used.has(i) && !omitted.has(i));
     if (n !== undefined && out.length !== n) throw Error(`${re}: expected ${n} free instances, found ${out.length}`);
     return out;
+  };
+  // Instances the manual deliberately does not draw (a prop, a duplicate, a variant), with the
+  // reason. Every CAD instance ends up in a part or here.
+  const leaveOut = (inst, reason) => {
+    for (const i of [].concat(inst)) {
+      if (!reason?.trim()) throw Error(`instance ${i}: a reason is needed to leave it out`);
+      if (omitted.has(i)) throw Error(`instance ${i} is already left out`);
+      if (used.has(i)) throw Error(`instance ${i} is in part ${parts.find(p => p.inst.includes(i)).id} and cannot be left out`);
+      omitted.add(i);
+      leftOut.push({inst: i, reason});
+    }
   };
   const part = id => { const p = parts.find(q => q.id === id); if (!p) throw Error(`unknown part ${id}`); return p; };
   // Hardware gets one part per instance, so each piece can travel along its own axis.
@@ -83,7 +96,10 @@ function helpers(asm) {
   // name -> the ids of its root parts (everything else follows through `parent`).
   const assemblies = {};
 
-  return {asm, I, pick, free, at, center, inside, volume, meshVolume, dist, add, each, hostOf, part, parts, kinds, auto, move, assemblies};
+  // The instances that are in no part and were not left out.
+  const unaccounted = () => I.map((_, i) => i).filter(i => !used.has(i) && !omitted.has(i));
+
+  return {asm, I, pick, free, at, center, inside, volume, meshVolume, dist, add, each, leaveOut, leftOut, unaccounted, hostOf, part, parts, kinds, auto, move, assemblies};
 }
 
 // options.chaptersDir: where the chapter modules are (default tools/chapters).
@@ -112,7 +128,7 @@ function catalog(asm, options = {}) {
       steps.push({chapter, ...s});
     }
   }
-  return {parts: ctx.parts, steps, kinds: ctx.kinds, guides};
+  return {parts: ctx.parts, steps, kinds: ctx.kinds, guides, leftOut: ctx.leftOut, unaccounted: ctx.unaccounted()};
 }
 
 module.exports = Object.assign(catalog, {helpers});

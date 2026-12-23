@@ -177,3 +177,55 @@ test('the guides of the manual are used when none are given', () => {
     [6, 'Toolhead', [2, 4]], [7, 'Spool Holder', [1, 2]], [8, 'Base Plate', [1, 28]], [9, 'Final Assembly', [2, 16]], [10, 'Folding', [11]]
   ]);
 });
+
+test('leaveOut records each instance the manual does not draw, with the reason', () => {
+  const {leaveOut, leftOut} = catalog.helpers(assembly());
+
+  leaveOut(WEDGE, 'a tool, not part of the printer');
+  leaveOut([SCREW_IN_BRACKET, SCREW_IN_PLATE], 'spare screws');
+
+  assert.deepEqual(leftOut, [
+    {inst: WEDGE, reason: 'a tool, not part of the printer'},
+    {inst: SCREW_IN_BRACKET, reason: 'spare screws'},
+    {inst: SCREW_IN_PLATE, reason: 'spare screws'}
+  ]);
+});
+
+test('an instance that is drawn cannot be left out', () => {
+  const {add, leaveOut} = catalog.helpers(assembly());
+  add('wedge', 'Wedge', WEDGE, 'misc');
+
+  assert.throws(() => leaveOut(WEDGE, 'a tool'), /instance 4 is in part wedge and cannot be left out/);
+});
+
+test('an instance that was left out cannot be drawn or left out again', () => {
+  const {add, leaveOut} = catalog.helpers(assembly());
+  leaveOut(WEDGE, 'a tool');
+
+  assert.throws(() => add('wedge', 'Wedge', WEDGE, 'misc'), /wedge: instance 4 was left out/);
+  assert.throws(() => leaveOut(WEDGE, 'a tool'), /instance 4 is already left out/);
+});
+
+test('leaveOut refuses a reason that says nothing', () => {
+  const {leaveOut} = catalog.helpers(assembly());
+
+  assert.throws(() => leaveOut(WEDGE, ''), /instance 4: a reason is needed to leave it out/);
+  assert.throws(() => leaveOut(WEDGE, '   '), /instance 4: a reason is needed to leave it out/);
+});
+
+test('free leaves out instances that were left out', () => {
+  const {leaveOut, free} = catalog.helpers(assembly());
+  leaveOut(SCREW_IN_BRACKET, 'a spare screw');
+
+  assert.deepEqual(free(/M3x10 SHCS/), [SCREW_IN_PLATE]);
+});
+
+test('the loader reports what the chapters left out and the instances no chapter accounts for', () => {
+  const all = catalog(assembly(), {chaptersDir, guides, only: null});
+  const first = catalog(assembly(), {chaptersDir, guides, only: ['01']});
+
+  assert.deepEqual(all.leftOut, [{inst: WEDGE, reason: 'a tool, not part of the printer'}]);
+  assert.deepEqual(all.unaccounted, []);
+  assert.deepEqual(first.leftOut, []);
+  assert.deepEqual(first.unaccounted, [SCREW_IN_BRACKET, SCREW_IN_PLATE, WEDGE]);
+});
