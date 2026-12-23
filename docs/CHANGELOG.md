@@ -12,6 +12,7 @@
 - manual: chapter 06, Toolhead (LDO guide 6): 9 steps, drawn as the toolhead sits on the printer, nozzle up
 - manual: chapter 02, Z Column (LDO guide 2): 38 steps. the extruder is carried onto the column. the CAD has the Lip Spool Holder mod where the guide has the Z top stopper, and a Z endstop shim the guide does not have: both are drawn where the CAD has them, with a note
 - manual: chapter 08, Base Plate (LDO guide 8): 79 steps, the printer itself. the motors, the side panels, the tensioner block and the front bumper are prepared on the bench and carried on, and the Z drive of chapter 03 is carried onto the plate
+- manual: chapter 09, Final Assembly (LDO guide 9): 48 steps. the Z column, the toolhead, the bed V holder, the touch panel and the spool holders are carried onto the printer, and the printer is complete: every one of the 5,070 CAD bodies is drawn or left out with a reason
 - page: under every step, the guide, section and step it is based on, linked to that section of LDO's guide
 - records: `docs/transcripts/07-spool-holder.md`, and `docs/writing-a-chapter.md` describes how a chapter is written and checked
 - build: `tests/coverage.test.cjs` checks the whole manual: all ten guides, every installation step cited, every CAD instance accounted for, every bench-built part carried onto the printer, one finale. it passes when the last chapter is written
