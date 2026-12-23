@@ -47,6 +47,9 @@ const root = path.join(__dirname, '..');
       if (w === undefined) { w = position.length / 3; used.set(v, w); position.push(+pos[3 * v].toFixed(4), +pos[3 * v + 1].toFixed(4), +pos[3 * v + 2].toFixed(4)); }
       index.push(w);
     }
+    // A sheet without thickness (a marking on a circuit board) welds to nothing. Such a body is
+    // not simplified: it keeps its CAD mesh.
+    if (!index.length) continue;
     out[id] = {position, index};
     before += I.length / 3; after += index.length / 3;
   }

@@ -39,3 +39,4 @@ everything below is against the Prusawire interactive manual this project is cop
 found by the review of the finished branch.
 
 - build: the CAD name repair decodes a name as a whole or not at all. two accented Latin letters next to each other (`Größe`) were read as a Chinese character
+- build: a body whose simplified mesh comes out empty keeps its CAD mesh. 1,972 thin markings on the circuit boards were counted as drawn and drew nothing, and the build now refuses an instance without triangles in the mesh it draws. the model file is 7.7 MiB

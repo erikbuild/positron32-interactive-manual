@@ -53,7 +53,8 @@ for (const p of parts) {
   if (p.parent && !byId.has(p.parent)) throw Error(`${p.id}: unknown parent ${p.parent}`);
   for (const i of p.inst) {
     if (!asm.instances[i]) throw Error(`${p.id}: unknown instance ${i}`);
-    if (!asm.protos[asm.instances[i].proto].index.length) throw Error(`${p.id}: instance ${i} has no triangles`);
+    // The mesh that is drawn: the simplified one where there is one.
+    if (!(hardware[asm.instances[i].proto] || asm.protos[asm.instances[i].proto]).index.length) throw Error(`${p.id}: instance ${i} has no triangles`);
     if (usedBy.has(i)) throw Error(`instance ${i} is in both ${usedBy.get(i)} and ${p.id}`);
     usedBy.set(i, p.id);
   }
