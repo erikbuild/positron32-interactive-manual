@@ -1,7 +1,7 @@
 # ABOUTME: Reads an assembly STEP with native OpenCascade (XCAF) and writes build/assembly.json:
 # ABOUTME: one mesh per unique solid, and every placed copy with its product-tree path and position.
 #
-#   protos:    one mesh per unique solid, in its own coordinates, with B-rep face ranges
+#   protos:    one mesh per unique solid (or surface body), in its own coordinates, with B-rep face ranges
 #              (so CAD edges can be told apart from tessellation edges later)
 #   instances: every placed copy of a proto, with its product-tree path, 3x4 world
 #              matrix and world bounding box
@@ -87,9 +87,12 @@ def walk(label, loc, path):
         return
     shape = tool.GetShape_s(label)
     exp = TopExp_Explorer(shape, TopAbs_SOLID)
-    n = 0
+    solids = []
     while exp.More():
-        solid = exp.Current()
+        solids.append(exp.Current())
+        exp.Next()
+    # A shape without a solid is a surface body (a circuit board drawn as its faces): one body.
+    for n, solid in enumerate(solids or [shape]):
         key = (label.Tag(), label.Father().Tag(), n)
         if key not in proto_index:
             proto_index[key] = len(protos)
@@ -100,8 +103,6 @@ def walk(label, loc, path):
         pts = [apply(m, protos[p]['position'][i:i + 3]) for i in range(0, len(protos[p]['position']), 3)]
         bb = [[round(min(q[k] for q in pts), 2) for k in range(3)], [round(max(q[k] for q in pts), 2) for k in range(3)]] if pts else None
         instances.append({'proto': p, 'name': path[-1] if path else name_of(label), 'path': path, 'matrix': m, 'bbox': bb})
-        n += 1
-        exp.Next()
 
 roots = TDF_LabelSequence()
 tool.GetFreeShapes(roots)

@@ -13,8 +13,8 @@ const assembly = JSON.parse(fs.readFileSync(file, 'utf8'));
 test('the CAD is the export of 2026-01-26 the chapters are pinned to', () => {
   const outsideBoards = assembly.instances.filter(i => !/PCB|Mainboard/.test(i.path.slice(1, -1).join('/')));
 
-  assert.equal(assembly.protos.length, 3428);
-  assert.equal(assembly.instances.length, 4996);
+  assert.equal(assembly.protos.length, 3435);
+  assert.equal(assembly.instances.length, 5070);
   assert.equal(assembly.instances[0].path[0], 'Positron V3.2.2 Clean v22');
   assert.equal(outsideBoards.length, 568);
 });

@@ -9,7 +9,7 @@ module.exports = {
 
     const enclosure = add('touch-enclosure', 'Touch enclosure', solid('Touch Enclosure Flat Top \\[3DP\\]'), 'accent');
     // LDO's "touch control" is the board with the screen on it. The CAD draws the board down to the component.
-    const board = add('touch-board', 'Touch control board', pick(/Touchscreen Assembly:1\/Touch Panel PCB Flat Top:1\//, 3338), 'electronics');
+    const board = add('touch-board', 'Touch control board', pick(/Touchscreen Assembly:1\/Touch Panel PCB Flat Top:1\//, 3344), 'electronics');
     const screen = add('touch-screen', 'Touch control screen', display, 'electronics', {parent: board});
     const backPlate = add('touch-back-plate', 'Back plate', solid('Back Plate Flat Top \\[3DP\\]'), 'primary');
     const stand = add('touch-stand', 'Cover stand', solid('Cover Stand Flat Top \\[3DP\\]'), 'primary', {parent: enclosure});

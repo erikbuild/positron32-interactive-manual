@@ -59,6 +59,31 @@ test('the STEP reader writes an output named without a folder into the current f
   assertOneBox(path.join(dir, 'assembly.json'));
 });
 
+// Writes a STEP holding the six faces of a 10 x 20 x 30 mm box as a surface body: a shell, no solid.
+const WRITE_SHELL = `
+import sys
+from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox
+from OCP.STEPControl import STEPControl_Writer, STEPControl_ShellBasedSurfaceModel
+from OCP.IFSelect import IFSelect_RetDone
+writer = STEPControl_Writer()
+writer.Transfer(BRepPrimAPI_MakeBox(10.0, 20.0, 30.0).Shell(), STEPControl_ShellBasedSurfaceModel)
+if writer.Write(sys.argv[1]) != IFSelect_RetDone: raise SystemExit('STEP write failed')
+`;
+
+test('a body that is a surface and not a solid is read from its faces', t => {
+  const dir = scratch(t);
+  const step = path.join(dir, 'shell.step');
+  const out = path.join(dir, 'assembly.json');
+  execFileSync(python, ['-c', WRITE_SHELL, step], {stdio: 'pipe'});
+
+  execFileSync(python, [CONVERT, step, out], {stdio: 'pipe'});
+
+  const {protos, instances} = JSON.parse(fs.readFileSync(out, 'utf8'));
+  assert.equal(instances.length, 1);
+  assert.deepEqual(instances[0].bbox, [[0, 0, 0], [10, 20, 30]]);
+  assert.equal(protos[0].faces.length, 6);
+});
+
 // What tools/step/names.py makes of a component name. The name travels as JSON both ways, so
 // no character depends on the terminal's encoding.
 function repaired(name) {
