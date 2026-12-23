@@ -72,7 +72,7 @@ steps as guide 7. it is not used.
 - a step that says more than the guide and the CAD support
 - a part count loosened to get a green build
 - LDO's wording or pictures published without LDO's permission
-- a page that reads as official LDO or Positron 3D documentation without their say
+- a page that reads as official LDO or Positron 3D documentation without their say. (Erik has since said it is Positron 3D's own. it is not LDO's, and the page says both)
 
 ## the printer in the CAD
 
@@ -220,7 +220,7 @@ duplication, and it is Erik's to overturn.
 | 2 | what may we do with LDO's wording and pictures? | nothing copied | whether tips can be taken nearly verbatim and transcripts can hold the guide text, as in the Prusawire project |
 | 3 | copy the Prusawire code, or build the shared engine now? | copy | the first week of work, and the Prusawire repository |
 | 4 | should the fold be animated? | no, not in this version | a new kind of motion in the viewer, with its own plan |
-| 5 | where is it published, and under whose name: `erikbuild` or `Positron3D`? | undecided, address left empty | links, credits, whether the wiki points to it |
+| 5 | where is it published, and under whose name: `erikbuild` or `Positron3D`? | **answered by Erik on 2026-12-23: it is official Positron 3D documentation.** the page says so. the address is still to be named, so `REPO_URL` and `CANONICAL` stay empty | links, credits, whether the wiki points to it |
 | 6 | may this STEP be published in a public repository? it holds 3D models of the circuit boards, and the Positron README limits what may be done with the board designs | yes, as the Prusawire STEP was | whether the boards are drawn in detail, as outlines, or the STEP stays private |
 | 7 | may the page use the Positron brand colours and logo? | name only, no logo | the look of the page |
 | 8 | the wording of every step | Claude drafts, Erik is the author | nothing until the chapters are written |

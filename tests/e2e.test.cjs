@@ -106,6 +106,7 @@ test('the page is the Positron\'s: its name, LDO\'s guides as the reference, and
   // Nothing on the page, its panels included, describes the printer this engine was first written for.
   assert.doesNotMatch(outsideCredits, /Prusawire|2026\.R1|MK3|MK4|Einsy|RAMbo|NiteHawk|Stealthburner|Switchwire|\[a\]/);
   assert.match(notice, /not LDO.s documentation/);
+  assert.match(notice, /Positron 3D.s interactive manual/);
   assert.match(await page.evaluate(`document.getElementById('panel-options').textContent`), /Positron V3\.2\.2/);
   assert.deepEqual(page.errors, []);
   await page.close();
