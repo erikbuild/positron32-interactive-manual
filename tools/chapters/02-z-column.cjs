@@ -412,7 +412,8 @@ module.exports = {
         id: 'zcol-extruder-screws', ...EXTRUDER, title: 'Extruder screws',
         bench: column, view: {az: -45, el: 15},
         movers: auto(extruderScrews, 0, 0.15),
-        text: ['Fasten it with two M4x10 BHCS, into the two nuts in the slot.']
+        text: ['Fasten it with two M4x10 BHCS, into the two nuts in the slot.'],
+        notes: [{kind: 'tip', title: 'Room for the tool', text: 'One of the loose motor screws of the extruder stands in line with the upper screw, 39 mm from its head. A hex key has room there, a long screwdriver does not.'}]
       },
       {
         id: 'zcol-complete', ...COMPLETE, title: 'Z column',

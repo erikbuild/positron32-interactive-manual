@@ -23,7 +23,7 @@ VORON Trident R2 interactive manual by Mairis Skuja (Iconic FAB), GPL-3.0.
 |---|---|
 | `source/` is in Git LFS, and `.lfsconfig` makes git write a pointer file there on every checkout that writes it. the STEP is a Fusion export of the Positron CAD (398 MB) that only the CAD's owner can produce, and the chapters are pinned to it | run `git lfs pull --exclude=""` before `npm run step` on a clone: a pointer file is not a STEP. a new export replaces the file in the same commit as the chapter picks it needs |
 | a chapter pins itself to the CAD by product-tree names and instance counts | a re-export with renamed or re-nested components stops the build on purpose. fix the chapter's picks. never loosen a count to get a green build |
-| LDO's guides are the reference for the build, and they state no license | a step never says more than the guide step and the CAD support. no sentence and no picture of LDO's goes into git: step text is written in our own words, and the fetched guide text stays in `build/guide/`. differences go in `docs/transcripts/` under "CAD vs guide" |
+| LDO's guides are the reference for the build, and they state no license | a step never says more than the guide step and the CAD support, except in chapter 01, whose steps for Extruder V2 are deduced from the CAD by the owner's decision. no sentence and no picture of LDO's goes into git: step text is written in our own words, and the fetched guide text stays in `build/guide/`. differences go in `docs/transcripts/` under "CAD vs guide" |
 | LDO's guide pages carry no version and no date | `tools/guides.cjs` holds the step counts as read on 2026-12-23. a changed guide shows only when the pages are fetched again |
 | `build/hardware.json` numbers its simplified meshes by the bodies of `build/assembly.json` | after `npm run step`, run `npm run build` or `npm run build:hardware` before `npm run build:data`. with a stale `hardware.json` the model gets wrong meshes and nothing complains |
 | a chapter may not depend on the order in which the CAD lists its instances | `tests/chapters.test.cjs` reorders the whole list three ways and compares what every chapter draws. choose among same-named solids by geometry (`at`, `inside`, `meshVolume`, a sort by position), never by list position |
@@ -41,7 +41,17 @@ apply the two-search test: **if a future reader could find it with two greps, le
 what belongs here is the decision, the constraint that forced it, the alternative rejected, and
 the measurement nobody will repeat.
 
-- 2026-12-23 - the manual is complete at 241 steps and 447 parts. every one of the 5,070 CAD
+- 2026-12-23 - chapter 01 teaches Extruder V2 with steps deduced from the CAD (by an Opus 5.6
+  subagent at xhigh effort), the one exception to "a step never says more than LDO's guide".
+  the CAD's extruder is V2, and LDO's guide 1 builds the first extruder. what forced the order:
+  the two motor screws have 5.7 mm heads inside the main body over 3.6 mm holes in the bottom
+  plate, so they go in before the plate and are tightened through it in the final assembly.
+  the guidler goes in from the back turned open about 30 degrees. the motor and the planetary
+  set stay in chapter 09: with the gearbox cover on, 7 mm are left in front of the upper screw
+  that holds the extruder on the Z column. owner's call.
+- 2026-12-23 - the manual is official Positron 3D documentation, and not LDO's. the page says
+  both. where it is published is not named yet. owner's call.
+- 2026-12-23 - the manual is complete at 242 steps and 447 parts. every one of the 5,070 CAD
   bodies is drawn (5,062) or left out with a reason (8: printed-in supports, two duplicate
   inserts). the model file is 7.7 MiB, so no circuit board component was left out for size:
   the limit set in the plan was 16 MB.

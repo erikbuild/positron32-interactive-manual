@@ -35,7 +35,8 @@ module.exports = {
     const planetGears = each('final-planet-gear', 'Planetary gear', exactly(planetSolids.filter(isGear), 3, 'planetary gears').sort(leftToRight), 'motion', {parent: 'ext-shaft'});
     const gearboxCover = add('final-gearbox-cover', 'Planetary gearbox cover', solids(EXTRUDER + '.*Planetary_Gearbox_Cover', 1), 'motion', {parent: 'ext-motor-plate'});
     const extruderMotor = add('final-extruder-motor', 'Extruder motor', solids(EXTRUDER + '.*LDO-36STH20-1004AHG', 2), 'motor', {parent: 'ext-motor-plate'});
-    const motorScrews = each('final-extruder-motor-screw', 'M3x25 BHCS', solids(EXTRUDER + '.*M3x25 BHCS', 2).sort(leftToRight), 'bolt', {parent: extruderMotor});
+    // The two M3x25 BHCS of the motor went into the extruder's main body in chapter 01.
+    const motorScrews = ['ext-motor-screw-1', 'ext-motor-screw-2'];
 
     // ---- Guide step 4, "Install the Ziptie Holder" ----
     // The CAD names the guide's ziptie holder "Ziptie Anchor".
@@ -253,24 +254,27 @@ module.exports = {
         id: 'final-gearbox-cover', ...MOTOR, title: 'Planetary gearbox cover',
         view: EXTRUDER_VIEW,
         movers: move([gearboxCover], [0, 0, 45]),
-        text: ['Put the planetary gearbox cover on, over the three gears.']
+        text: ['Put the planetary gearbox cover on, over the three gears and the two motor screws of the extruder.']
       },
       {
         id: 'final-extruder-motor', ...MOTOR, title: 'Extruder motor',
         view: EXTRUDER_VIEW,
         movers: move([extruderMotor], [0, 0, 60]),
-        text: ['Set the motor on the planetary gearbox cover. Its pinion goes in between the three gears.'],
+        text: ['Set the motor on the planetary gearbox cover. Its pinion goes in between the three gears, and its two lugs over the two motor screws.'],
         notes: [{kind: 'check', title: 'Motor cable', text: 'Turn the motor so that its cable leaves it the way LDO\'s picture shows.'}],
         extras: [{name: 'Motor cable', qty: 1, kind: 'electronics'}]
       },
       {
         id: 'final-extruder-motor-screws', ...MOTOR, title: 'Motor screws',
-        view: EXTRUDER_VIEW,
-        movers: move(motorScrews, [0, 0, 0], 0, 0.2),
-        text: ['Fasten the motor with two M3x25 BHCS. They pass through the extruder and end in the two lugs of the motor.'],
+        bench: assemblies.extruder, view: {az: -90, el: -80}, focus: motorScrews,
+        movers: [],
+        text: [
+          'Put a 2 mm hex key through the two open holes in the bottom plate of the extruder, from below. The heads of the two M3x25 BHCS sit behind them.',
+          'Turn both screws up into the lugs of the motor and tighten them.'
+        ],
         notes: [
-          {kind: 'tip', title: 'Screw length', text: 'LDO\'s guide names M3x20 BHCS for the motor. The CAD draws M3x25 BHCS, as the parts list of the Extruder V2 in the Positron repository has them.'},
-          {kind: 'tip', title: 'Appear in place', text: 'In the CAD the heads of these two screws sit inside the extruder main body, above the bottom plate, whose holes are narrower than the heads. No straight path leads there, so the page lets the screws appear in place. LDO\'s picture brings them in from below.'},
+          {kind: 'tip', title: 'Already in the extruder', text: 'These two screws have been in the main body since the extruder was built: their heads do not fit through the holes of the bottom plate. LDO\'s guide builds the first extruder, and there two M3x20 BHCS go in from below at this point.'},
+          {kind: 'tip', title: 'Seen from below', text: 'The page shows the extruder alone here, from below. It stays on the Z column. In the CAD there are 40 mm between it and the base plate of the printer for the hex key.'},
           {kind: 'check', title: 'Runs smoothly', text: 'Do not overtighten the thumbscrew. LDO\'s guide checks it by turning the pulley, which should move smoothly.'}
         ]
       },

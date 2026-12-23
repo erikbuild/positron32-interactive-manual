@@ -7,7 +7,7 @@ the method comes from the VORON Trident R2 interactive manual by Mairis Skuja (I
 ## ground rules
 
 - follow the guide closely and never contradict it. where the CAD differs from the guide, show the CAD, say so in a note on the step, and write the difference down in the chapter's transcript
-- never invent facts or instructions. a fact that comes from the CAD and not from the guide goes in the transcript under "CAD vs guide". a part nothing documents appears in place with a note, and goes into `docs/guide-findings.md`
+- never invent facts or instructions. the one exception is chapter 01: the CAD has Extruder V2, which no guide documents, and by the owner's decision its steps are deduced from the CAD. its transcript says for every instruction what it rests on. a fact that comes from the CAD and not from the guide goes in the transcript under "CAD vs guide". a part nothing documents appears in place with a note, and goes into `docs/guide-findings.md`
 - write in our own words. LDO's guides state no license: no sentence and no picture of theirs goes into git, not in a step, not in a note, not in a transcript. hardware names, quantities and step titles are facts and are used as they are
 - keep a fix inside the chapter it belongs to. a change to a shared file (`tools/catalog.cjs`, `tools/build-data.cjs`, `tools/snap.cjs`, `src/*`) affects every chapter: check the whole manual after it
 

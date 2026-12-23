@@ -18,7 +18,7 @@ the root holds eight groups. a chapter is one LDO guide. the table counts placed
 
 | CAD group | bodies | on circuit boards | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 | 09 | left out |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `Extruder BETA v1.1:1` | 51 | 0 | 36 | 4 | | | | | | | 11 | |
+| `Extruder BETA v1.1:1` | 51 | 0 | 38 | 4 | | | | | | | 9 | |
 | `Z-Axis Assembly:1` | 95 | 0 | | 86 | | | | | | 2 | 7 | |
 | `Bed Assembly:1` | 74 | 43 | | 19 | | 11 | | | | | 42 | 2 |
 | `Toolhead Assembly:1` | 713 | 652 | | | | | | 32 | | | 680 | 1 |
@@ -26,7 +26,7 @@ the root holds eight groups. a chapter is one LDO guide. the table counts placed
 | `Motion Assembly:1` | 167 | 0 | | | 67 | | | | | 61 | 36 | 3 |
 | `Touchscreen Assembly:1` | 3,358 | 3,344 | | | | | 3,358 | | | | | |
 | `Base Unit Assembly:1` | 602 | 463 | | | | | | | | 598 | 2 | 2 |
-| all | 5,070 | 4,502 | 36 | 109 | 67 | 11 | 3,358 | 32 | 10 | 661 | 778 | 8 |
+| all | 5,070 | 4,502 | 38 | 109 | 67 | 11 | 3,358 | 32 | 10 | 661 | 776 | 8 |
 
 chapter 10 draws no body and has no column.
 
@@ -35,15 +35,15 @@ where a chapter reaches into another chapter's group:
 - chapter 02 takes from the extruder's group the two M4 nuts and the two M4x10 BHCS that hold the extruder on the column. from the bed's group it takes 19: the Z carriage block, the 6 bodies of its board, the spacer, the belt retainer with its two screws, and 8 more screws
 - chapter 03 takes 67 of the 71 bodies of `Motion Assembly:1/Z Drive Assembly:1`. three are left out. the fourth screw under the drive, `M3x8 BHCS:2`, is chapter 08's
 - chapter 08 takes 61 from the motion group: the A and B drives (42), the rear idler tensioner (12), the Y rail (2), the four M3x8 SHCS of the Y rail and that screw under the Z drive. from the Z axis group it takes the Z joint base block and its M3x25 SHCS
-- chapter 09 takes what is left: the extruder's motor, planetary set and motor screws (11), the thumb screw and the right joint plate with its pin, nuts and screws (7), the glass bed and the M6x17 thumbscrew (42), the rest of the toolhead (680), the X rail with its idlers, standoffs and screws and the two bearing stacks (36), and from the base unit the ziptie anchor and its screw
+- chapter 09 takes what is left: the extruder's motor and planetary set (9), the thumb screw and the right joint plate with its pin, nuts and screws (7), the glass bed and the M6x17 thumbscrew (42), the rest of the toolhead (680), the X rail with its idlers, standoffs and screws and the two bearing stacks (36), and from the base unit the ziptie anchor and its screw
 
 ## what is drawn
 
-5,062 of the 5,070 placed bodies, as 447 parts in 241 steps.
+5,062 of the 5,070 placed bodies, as 447 parts in 242 steps.
 
 | chapter | LDO guide | steps | parts | placed bodies |
 |---|---|---|---|---|
-| 01 extruder | 1 | 21 | 25 | 36 |
+| 01 extruder | 1 | 22 | 27 | 38 |
 | 02 Z column | 2 | 38 | 74 | 109 |
 | 03 Z drive | 3 | 18 | 28 | 67 |
 | 04 bed V holder | 4 | 4 | 11 | 11 |
@@ -51,15 +51,15 @@ where a chapter reaches into another chapter's group:
 | 06 toolhead | 6 | 9 | 21 | 32 |
 | 07 spool holder | 7 | 3 | 10 | 10 |
 | 08 base plate | 8 | 79 | 189 | 661 |
-| 09 final assembly | 9 | 48 | 74 | 778 |
+| 09 final assembly | 9 | 48 | 72 | 776 |
 | 10 folding | 10 | 11 | 0 | 0 |
-| all | | 241 | 447 | 5,062 |
+| all | | 242 | 447 | 5,062 |
 
 - chapter 10, Folding, installs nothing and adds no part. its 11 steps move nothing: each points at parts of earlier chapters, where they sit on the deployed printer. the page does not show the fold
 - hardware meshes and bought-in assemblies (circuit boards, motors, fans, the hotend, the linear rails, the bowden coupler, the endstop) are simplified at build time, within 0.05 mm of the CAD: 1,604 meshes in the last build. a body the simplifier would empty, such as a marking without thickness on a circuit board, keeps its CAD mesh. the printed parts, the machined plates and blocks and the extrusion keep full detail
 - a bought-in assembly that the CAD models down to the component is one part: the Z motor is 21 bodies, the MF148ZZ bearing of the Z drive 18, the 608 bearing of the Lip Spool Holder 13, the hotend 11
 - chapters 01 to 07 build sub-assemblies on the bench, each drawn in the place it has on the printer. chapters 08 and 09 carry them on
-- 42 of the 241 steps move nothing. 11 are the steps of chapter 10. 8 are the "Assembly Complete" steps of chapters 01 to 08. the other 23 are checks, work that adds no part (tightening, greasing, tensioning) and steps for things the CAD does not have: they point at the parts involved
+- 43 of the 242 steps move nothing. 11 are the steps of chapter 10. 8 are the "Assembly Complete" steps of chapters 01 to 08. the other 24 are checks, work that adds no part (tightening, greasing, tensioning) and steps for things the CAD does not have: they point at the parts involved
 
 ## bodies without a name
 

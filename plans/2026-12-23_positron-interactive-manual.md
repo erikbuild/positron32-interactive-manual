@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status, 2026-12-23:** tasks 1 to 19 are done on `wip/positron-manual`: 241 steps in ten chapters, 158 tests passing, reviewed once with its findings fixed. task 20 waits for Erik. task 19's step 3, the walk through the whole manual in a browser, was done by the test that clicks through every step and by looking at single pages: Erik's own walk is still to come.
+**Status, 2026-12-23:** tasks 1 to 19 are done on `wip/positron-manual`: 242 steps in ten chapters since the extruder chapter was rewritten for Extruder V2, 158 tests passing, reviewed once with its findings fixed. task 20 waits for Erik. task 19's step 3, the walk through the whole manual in a browser, was done by the test that clicks through every step and by looking at single pages: Erik's own walk is still to come.
 
 **Goal:** a static web page that plays every step of LDO's ten Positron V3.2 assembly guides on the Positron V3.2.2 CAD.
 

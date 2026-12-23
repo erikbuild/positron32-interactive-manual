@@ -213,7 +213,9 @@ no picture. two tips, which the page carries as notes on `final-complete`.
 | `Z Joint Right Plate [CNC]`: 4 mm thick, L-shaped, its foot forward to y -126.6, its top at z 158.3, the underside of the extruder main body. its dowel pin (`M3*5 Threaded Dowel GB878 v1 (1)`) reaches 1.8 mm into the slot of the base block, so the plate has to arrive from the right. the head of the lower M4x10 BHCS of the extruder (chapter 02) reaches down to z 157.2, 1.1 mm below the top edge of the plate, 0.9 mm to the right of it | the plate is shown to the right of its place | no straight path is free: `final-joint-plate` lets the plate appear in place, with a note. the dowel pin is a mover of the same step, as the plate comes with it |
 | `Planetary_Gear:1` to `:3` hold two solids each: a gear (393 mm³) and a bearing 8 mm across (70 mm³). `Planetary_Gearbox_Cover` is 3,185 mm³. these are the solids of the Z drive's gears, MR85ZZ bearings and cover | MR85ZZ bearings, planetary gears, "planetary cover" | three bearings, three gears, and the cover under the name chapter 03 uses, Planetary gearbox cover. parent of bearings and gears: the extruder shaft |
 | `LDO-36STH20-1004AHG` is two solids, the motor and its pinion | the motor | one part, Extruder motor |
-| two `M3x25 BHCS`, 25 mm under the head, heads down at z 178.9 inside the extruder main body, above the bottom plate (see the transcript of chapter 01). they pass through the main body and the motor plate, and their tips stand in the two lugs of the motor | "M3x20 BHCS" from below | named M3x25 BHCS. they appear in place, with two notes on `final-extruder-motor-screws` |
+| two `M3x25 BHCS`, 25 mm under the head, heads down at z 178.9 inside the extruder main body, above the bottom plate, whose holes are narrower than the heads. their tips stand in the two lugs of the motor | "M3x20 BHCS" from below, for the first extruder | parts of chapter 01, `ext-motor-screw-1` and `ext-motor-screw-2`: they have to go in before the bottom plate (see the transcript of chapter 01). `final-extruder-motor-screws` tightens them. it has no movers and shows the extruder alone, from below, where the heads are seen through the two open holes of the bottom plate. its text names a 2 mm hex key: the socket of the CAD's screws is 2.0 mm wide, the holes are 3.6 mm. 40 mm below the bottom plate lies the base plate of the printer, with nothing in between |
+| the ends of these two screws stand above the motor plate, through the ears of the cover and the lugs of the motor | the cover and the motor come first, then the screws | `final-gearbox-cover` and `final-extruder-motor` put the cover and the motor over the screws, straight down. loose, the screws can drop until they end 2.1 mm below the top of the cover: they do not keep the motor off it |
+| the planetary gearbox cover leaves 7.3 mm in front of the head of the extruder's upper M4x10 BHCS (chapter 02), and the motor sits on the cover | the extruder goes onto the column in guide 2, the motor onto the extruder here | the guide's order, which Extruder V2 needs too: with the cover on, that screw cannot be driven |
 | `Ziptie Anchor` stands on the base plate to the right of the right joint plate's foot (x -162.8 to -148.2), behind the rear cable panel and under the extruder. `Base Plate:1/M3x6 BHCS (10)` has its head on top, inside the anchor, and ends in the base plate | "ziptie holder", one M3x6 BHCS, which the picture shows above the holder | named Ziptie holder. the holder and the screw come from above. the holder rises 22 mm at most: the extruder is 23 mm above it |
 | no belt | steps 5, 9 and 10 route and tension belts | `final-z-belt`, `final-xy-belt`, `final-toolhead-belt` and `final-belt-tension` have no movers and point at the parts the belts run over |
 | no bed cable, no bed cable guide (see the transcript of chapter 02) | the bed cable is plugged in and tied to the bed cable guide | `final-bed-cable` has no movers and points at the bed breakout PCB |
@@ -260,12 +262,12 @@ no picture. two tips, which the page carries as notes on `final-complete`.
 
 ## after step 16
 
-every one of the 5,070 CAD instances is in a part or left out. the chapter takes 779: 778 in its 74 parts, and the sheet in the duct, which it leaves out.
+every one of the 5,070 CAD instances is in a part or left out. the chapter takes 777: 776 in its 72 parts, and the sheet in the duct, which it leaves out.
 
 | CAD group | instances of this chapter |
 |---|---|
 | `Z-Axis Assembly:1` | 7: thumb screw, right joint plate, its dowel pin, two nuts, two screws |
-| `Extruder BETA v1.1:1` | 11: motor (2), three gears, three bearings, cover, two M3x25 BHCS |
+| `Extruder BETA v1.1:1` | 9: motor (2), three gears, three bearings, cover |
 | `Base Unit Assembly:1` | 2: ziptie anchor and its screw |
 | `Motion Assembly:1` | 36: two bearing stacks (16), two toolhead idlers (10), X rail (6), two standoffs, two M3x8 SHCS |
 | `Toolhead Assembly:1` | 681: board (652), fan (2), enclosure (3, one left out), cover plate, toolboard cover, bowden guide, 2 standoffs, 3 M2.5x20 FHCS, 5 M3x6 FHCS, washer, 3 inserts, 2 M2.5x6 BHCS, 5 M2.5x6 FHCS |

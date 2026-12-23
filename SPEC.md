@@ -1,6 +1,6 @@
 # positron v3.2 interactive manual: spec
 
-status: **agreed by Erik on 2026-12-23** ("spec is fine") and built the same day: 241 steps in
+status: **agreed by Erik on 2026-12-23** ("spec is fine") and built the same day: 242 steps in
 ten chapters. the implementation plan is
 [plans/2026-12-23_positron-interactive-manual.md](plans/2026-12-23_positron-interactive-manual.md).
 what the chapter work found is in [docs/guide-findings.md](docs/guide-findings.md).
@@ -161,7 +161,7 @@ does for wiring and belts.
 | 1 | the page is a companion to LDO's guide. the guide is the reference | "the same thing we did" for the Prusawire. see [who it is for](#who-it-is-for-claudes-call) | Claude's call |
 | 2 | one chapter per LDO guide, in LDO's order | the kit's bags and the builder's place in the guide follow it | Claude's call |
 | 3 | the page draws the CAD. a difference from the guide is stated in a note on the step and recorded in the transcript under "CAD vs guide" | the Prusawire rule, unchanged | carried over |
-| 4 | a CAD part no guide installs is drawn in the step that installs the part it replaces or sits on, with a note that it is not in LDO's guide. its text comes from the wiki where the wiki covers it. where nothing covers it, the part appears in place and the gap goes on the findings list. no instruction is invented | the page may not say more than its sources | Claude's call |
+| 4 | a CAD part no guide installs is drawn in the step that installs the part it replaces or sits on, with a note that it is not in LDO's guide. its text comes from the wiki where the wiki covers it. where nothing covers it, the part appears in place and the gap goes on the findings list. no instruction is invented. **exception, Erik, 2026-12-23: the extruder.** the CAD has Extruder V2, and chapter 01 teaches its assembly with steps deduced from the CAD ([plans/2026-12-23_extruder-v2-chapter.md](plans/2026-12-23_extruder-v2-chapter.md)). the chapter says so on the page | the page may not say more than its sources | Claude's call, with Erik's exception |
 | 5 | a step names its source as guide, section and step numbers, in place of the Prusawire's `pages`. the page links to the guide page's section (`#section-1`, `#section-2`) | LDO's guides are web pages. they have no PDF and no anchor per step | Claude's call |
 | 6 | step text and tips are written in our own words from what the guide step shows and the CAD. LDO's sentences and pictures are not copied. transcripts hold our description of each guide step and its hardware, not LDO's text. a copy of the guide text for checking stays in `build/`, out of git | the Prusawire manual is GPL-3.0, so its tips were taken nearly verbatim. LDO's guide states no licence | Claude's call, until Erik says what LDO allows |
 | 7 | the project is GPL-3.0. the CAD is credited as CC BY-SA 4.0 in `CREDITS.md`, with the changes made to it | the viewer is GPL-3.0. Creative Commons names GPLv3 as a licence BY-SA 4.0 material may be adapted under, in that direction only | Claude's call |

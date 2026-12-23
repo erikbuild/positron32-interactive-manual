@@ -5,7 +5,7 @@
 ### added
 
 - manual: chapter 07, Spool Holder (LDO guide 7): the two spool holders, built on the bench in three steps
-- manual: chapter 01, Extruder (LDO guide 1): the extruder on the bench in 21 steps. the CAD holds Extruder V2 where the guide documents the kit's first extruder, and the notes say where the two differ
+- manual: chapter 01, Extruder: Extruder V2 on the bench in 22 steps. the CAD holds Extruder V2 where LDO's guide 1 documents the kit's first extruder, so the chapter's steps are worked out from the CAD and from the Positron project's files, and its first note says so. the two motor screws go in before the bottom plate, and the final assembly tightens them through it
 - manual: chapter 04, Bed V Holder (LDO guide 4): 4 steps
 - manual: chapter 03, Z Drive (LDO guide 3): 18 steps. the supports printed into the main body and the tab under the outer housing are left out
 - manual: chapter 05, Touch Panel (LDO guide 5): 10 steps. the board is one part of 3,344 solids and surface bodies
