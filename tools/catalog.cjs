@@ -60,7 +60,10 @@ function helpers(asm) {
   // Instances the manual deliberately does not draw (a prop, a duplicate, a variant), with the
   // reason. Every CAD instance ends up in a part or here.
   const leaveOut = (inst, reason) => {
-    for (const i of [].concat(inst)) {
+    inst = [].concat(inst);
+    if (!inst.length) throw Error(`nothing to leave out: ${reason}`);
+    if (inst.some(i => i === undefined)) throw Error(`${reason}: missing instance`);
+    for (const i of inst) {
       if (!reason?.trim()) throw Error(`instance ${i}: a reason is needed to leave it out`);
       if (omitted.has(i)) throw Error(`instance ${i} is already left out`);
       if (used.has(i)) throw Error(`instance ${i} is in part ${parts.find(p => p.inst.includes(i)).id} and cannot be left out`);
@@ -121,8 +124,8 @@ function catalog(asm, options = {}) {
       const section = guide.sections[s.guideSection - 1];
       if (!section) throw Error(`${f}: step ${s.id}: guide ${guide.number} has no section ${s.guideSection}`);
       if (!s.guideSteps?.length) throw Error(`${f}: step ${s.id}: no guide steps`);
-      const beyond = s.guideSteps.find(n => !(Number.isInteger(n) && n >= 1 && n <= section.steps));
-      if (beyond !== undefined) throw Error(`${f}: step ${s.id}: guide ${guide.number}, ${section.title} has ${section.steps} steps, not a step ${beyond}`);
+      const beyond = s.guideSteps.findIndex(n => !(Number.isInteger(n) && n >= 1 && n <= section.steps));
+      if (beyond >= 0) throw Error(`${f}: step ${s.id}: guide ${guide.number}, ${section.title} has ${section.steps} steps, not a step ${s.guideSteps[beyond]}`);
       steps.push({chapter, ...s});
     }
   }

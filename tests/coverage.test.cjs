@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const GUIDES = require('../tools/guides.cjs');
+const stranded = require('./support/stranded.cjs');
 
 const build = path.join(__dirname, '../build');
 if (!fs.existsSync(path.join(build, 'model.json'))) throw Error('build/model.json is missing: run `npm run build` first');
@@ -32,18 +33,7 @@ test('every CAD instance is drawn or left out with a reason', () => {
 });
 
 test('every part built on the bench is carried onto the printer by a later step', () => {
-  // A part without a parent that joins in a bench step shows on the printer from the next
-  // printer step on, unless a later step outside the bench carries it there with `again`.
-  const joinsOnBench = new Map();
-  steps.forEach((s, i) => {
-    for (const m of s.movers) if (!m.again && !joinsOnBench.has(m.id)) joinsOnBench.set(m.id, s.bench ? i : -1);
-    for (const id of s.bench || []) if (!joinsOnBench.has(id)) joinsOnBench.set(id, i);
-  });
-  const carried = id => steps.some((s, i) => !s.bench && i > joinsOnBench.get(id) && s.movers.some(m => m.again && m.id === id));
-
-  const stranded = parts.filter(p => !p.parent && joinsOnBench.get(p.id) >= 0 && !carried(p.id));
-
-  assert.deepEqual(stranded.map(p => p.id), []);
+  assert.deepEqual(stranded({parts, steps}), []);
 });
 
 test('the finale is the step that completes the printer', () => {

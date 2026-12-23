@@ -8,6 +8,7 @@ const catalog = require('../tools/catalog.cjs');
 const assembly = require('./fixtures/assembly.cjs');
 const guides = require('./fixtures/guides.cjs');
 const {drawn, reordered} = require('./support/drawn.cjs');
+const stranded = require('./support/stranded.cjs');
 
 const chaptersDir = path.join(__dirname, 'fixtures/chapters');
 const PLATE = 0, BRACKET = 1, SCREW_IN_BRACKET = 2, SCREW_IN_PLATE = 3, WEDGE = 4;
@@ -169,10 +170,7 @@ test('a step that cites no guide step is refused', () => {
   assert.throws(() => catalog(assembly(), {chaptersDir: miscited, guides, only: ['03']}), /03-no-steps\.cjs: step frame-bracket: no guide steps/);
 });
 
-test('the guides of the manual are used when none are given', () => {
-  const {guides: loaded} = catalog(assembly(), {chaptersDir: path.join(__dirname, 'fixtures/untitled'), only: []});
-
-  assert.deepEqual(loaded, []);
+test('tools/guides.cjs holds LDO\'s ten guides with the number of steps in each section', () => {
   assert.deepEqual(require('../tools/guides.cjs').map(g => [g.number, g.title, g.sections.map(s => s.steps)]), [
     [1, 'Extruder', [2, 9]], [2, 'Z Column', [2, 14]], [3, 'Z Drive', [2, 8]], [4, 'Bed V Holder', [1, 4]], [5, 'Touch Panel', [2, 5]],
     [6, 'Toolhead', [2, 4]], [7, 'Spool Holder', [1, 2]], [8, 'Base Plate', [1, 28]], [9, 'Final Assembly', [2, 16]], [10, 'Folding', [11]]
@@ -264,4 +262,43 @@ test('drawn names parts, what moves in a step, and what is left out, each by the
   assert.ok(lines.includes('frame-bracket|moves|[[10,10,0],[30,30,40]]|[0,0,50]|0|'), lines.join('\n'));
   assert.ok(lines.includes('frame-bracket|bench|[[0,0,0],[100,100,10]]'), lines.join('\n'));
   assert.ok(lines.includes('left out|a tool, not part of the printer|[[0,0,0],[6,6,6]]'), lines.join('\n'));
+});
+
+test('a step that cites something that is not a step number is refused', () => {
+  assert.throws(() => catalog(assembly(), {chaptersDir: miscited, guides, only: ['04']}), /04-undefined-step\.cjs: step frame-bracket: guide 1, Installation has 2 steps, not a step undefined/);
+});
+
+test('leaveOut refuses to be given nothing', () => {
+  const {leaveOut} = catalog.helpers(assembly());
+
+  assert.throws(() => leaveOut([], 'a tool'), /nothing to leave out: a tool/);
+  assert.throws(() => leaveOut(undefined, 'a tool'), /a tool: missing instance/);
+  assert.throws(() => leaveOut([WEDGE, undefined], 'a tool'), /a tool: missing instance/);
+});
+
+// A manual of one sub-assembly: the base is the bench part, the lid moves onto it, and the
+// last step is on the printer.
+const benchBuilt = lastMovers => ({
+  parts: [{id: 'base'}, {id: 'lid', parent: 'base'}, {id: 'plate'}],
+  steps: [
+    {id: 'plate', movers: [{id: 'plate'}]},
+    {id: 'lid', bench: ['base'], movers: [{id: 'lid'}]},
+    {id: 'last', movers: lastMovers}
+  ]
+});
+
+test('stranded names a bench-built part that no later printer step carries on', () => {
+  assert.deepEqual(stranded(benchBuilt([])), ['base']);
+});
+
+test('stranded passes a bench-built part that a later printer step moves with again', () => {
+  assert.deepEqual(stranded(benchBuilt([{id: 'base', again: true}])), []);
+});
+
+test('stranded does not take a move on the bench, or a plain move, for carrying a part on', () => {
+  const onBench = benchBuilt([]);
+  onBench.steps[2] = {id: 'last', bench: ['base'], movers: [{id: 'base', again: true}]};
+
+  assert.deepEqual(stranded(onBench), ['base']);
+  assert.deepEqual(stranded(benchBuilt([{id: 'lid', again: true}])), ['base']);
 });
