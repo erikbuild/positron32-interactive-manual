@@ -5,6 +5,7 @@
   "scripts": {
     "setup": "uv sync --frozen",
     "step": ".venv/bin/python tools/step/convert_ocp.py source/PositronV3.2.2_2026-01-26.step build/assembly.json 0.2 0.5",
+    "tree": "node tools/tree.cjs > build/tree.txt",
     "build:hardware": "node --max-old-space-size=8192 tools/simplify-hardware.cjs",
     "build:data": "node --max-old-space-size=8192 tools/build-data.cjs",
     "build:page": "node tools/build-page.cjs",

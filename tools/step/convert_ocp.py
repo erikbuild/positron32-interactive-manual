@@ -23,6 +23,7 @@ from OCP.TopoDS import TopoDS
 from OCP.BRep import BRep_Tool
 from OCP.BRepMesh import BRepMesh_IncrementalMesh
 from OCP.IFSelect import IFSelect_RetDone
+from names import repaired
 
 src, out = sys.argv[1], sys.argv[2]
 defl = float(sys.argv[3]) if len(sys.argv) > 3 else 0.2
@@ -39,7 +40,7 @@ print(f'read {time.time() - t0:.0f} s', file=sys.stderr)
 
 def name_of(label):
     attr = TDataStd_Name()
-    return attr.Get().ToExtString() if label.FindAttribute(TDataStd_Name.GetID_s(), attr) else ''
+    return repaired(attr.Get().ToExtString()) if label.FindAttribute(TDataStd_Name.GetID_s(), attr) else ''
 
 def matrix(loc):
     t = loc.Transformation()

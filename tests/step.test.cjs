@@ -58,3 +58,22 @@ test('the STEP reader writes an output named without a folder into the current f
 
   assertOneBox(path.join(dir, 'assembly.json'));
 });
+
+// What tools/step/names.py makes of a component name. The name travels as JSON both ways, so
+// no character depends on the terminal's encoding.
+function repaired(name) {
+  const script = 'import json, sys\nsys.path.insert(0, sys.argv[1])\nfrom names import repaired\nprint(json.dumps(repaired(json.loads(sys.argv[2]))))';
+  return JSON.parse(execFileSync(python, ['-B', '-c', script, path.dirname(CONVERT), JSON.stringify(name)], {encoding: 'utf8', stdio: 'pipe'}));
+}
+
+test('a component name whose Chinese text was exported as mis-read GBK bytes is repaired', () => {
+  assert.equal(repaired('Z¶èÂÖ'), 'Z惰轮');
+  assert.equal(repaired('Toolhead Bottom Plate (´òÓ¡Í·µ×°å)[CNC]'), 'Toolhead Bottom Plate (打印头底板)[CNC]');
+  assert.equal(repaired('603-ZZ£¨3*9*5£© v1'), '603-ZZ（3*9*5） v1');
+  assert.equal(repaired('Idler ¦Õ9*17*5mm [CNC]'), 'Idler φ9*17*5mm [CNC]');
+  assert.equal(repaired('ÈíÅÅÏßÍ\u00adÌõ'), '软排线铜条');
+});
+
+test('a name with accented Latin letters or correct Chinese text is left alone', () => {
+  for (const name of ['Düse', 'Ø5 shaft ±0.1°', '顶杆堵头', 'M3x8 SHCS']) assert.equal(repaired(name), name);
+});

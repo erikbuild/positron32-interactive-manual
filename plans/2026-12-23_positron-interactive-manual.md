@@ -230,7 +230,7 @@ const kinds = {
 ```
 
 - [ ] **Step 1: failing tests** in `tests/hardware-names.test.cjs`, one table each:
-  - hardware: `M2.5x6 FHCS v2 (4).step:1`, `Heatset Insert, Brass, M2.5x4x3 v1 (29).step:1`, `M3 Threaded Insert v1:1`, `M3 Roll-in T-Nut:3`, `M3x4.7x12 Standoff, Steel v4:1`, `693-ZZ (2):1`, `MF148ZZ:1`, `Spring 1x8x10:1`, `Thumbscrew M3x12:1`, `M3*5 Threaded Dowel GB878 v1:1`, `Washer 5*3*0.5 (4):1`, `Idler Φ9*17*5mm [CNC] v3 (4):1`, `Molded spur gear 27 teeth v1 (2):1`, `M4 Nut v1 (3).step:1`, `M3 Nylock v1:1`, `M3x3 Disc Head Screw (10x0.8mm).step:1`
+  - hardware: `M2.5x6 FHCS v2 (4).step:1`, `Heatset Insert, Brass, M2.5x4x3 v1 (29).step:1`, `M3 Threaded Insert v1:1`, `M3 Roll-in T-Nut:3`, `M3x4.7x12 Standoff, Steel v4:1`, `693-ZZ (2):1`, `MF148ZZ:1`, `Spring 1x8x10:1`, `Thumbscrew M3x12:1`, `M3*5 Threaded Dowel GB878 v1:1`, `Washer 5*3*0.5 (4):1`, `Idler φ9*17*5mm [CNC] v3 (4):1`, `Molded spur gear 27 teeth v1 (2):1`, `M4 Nut v1 (3).step:1`, `M3 Nylock v1:1`, `M3x3 Disc Head Screw (10x0.8mm).step:1`
   - not hardware: `Extruder Main Body [3DP]:1`, `Rear Idler Tensioner Block [3DP] v6.step:1`, `Z Top Idler Block [CNC]:1`, `Base Plate [CNC]:1`, `AB Motor Plate [CNC] v6.step:1`, `1030 extruded aluminum.step:1`, `Side Panel Front Left:1`, `=>[0:1:1:114]`
   - bought-in: paths through `PV3 Mainboard:1`, `Touch Panel PCB Flat Top:1`, `PV3 Toolhead PCB V1.4_20230511 v1.step:1`, `Z Carriage PCB V1.4:1`, `LDO-42STH20-1004ASH v1.step:1`, `5015 Blower Fan v5.step:1`, `2510 Axial Fan:1`, `Hotend Assembly（热端装配体） v8.step:1`, `MGN12C-235:1`, `Linear Rail MGW9C:1`, `ECAS:1`, `Endstop:1`
   - not bought-in: `Extruder:1/Extruder Printed:1/Extruder Main Body [3DP]:1`, `Base Unit Assembly:1/Base Plate:1/Base Plate [CNC]:1`
