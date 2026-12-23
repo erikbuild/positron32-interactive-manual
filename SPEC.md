@@ -1,7 +1,9 @@
 # positron v3.2 interactive manual: spec
 
-status: **agreed by Erik on 2026-12-23** ("spec is fine"). the implementation plan is
+status: **agreed by Erik on 2026-12-23** ("spec is fine") and built the same day: 241 steps in
+ten chapters. the implementation plan is
 [plans/2026-12-23_positron-interactive-manual.md](plans/2026-12-23_positron-interactive-manual.md).
+what the chapter work found is in [docs/guide-findings.md](docs/guide-findings.md).
 
 a call marked **(Claude's call)** was made by Claude and accepted with the spec. Erik can
 still overturn it. the questions he has not answered in so many words are collected under
@@ -45,8 +47,9 @@ steps as guide 7. it is not used.
 - every installation step of LDO guides 1 to 9 is shown on the CAD, in LDO's order
 - guide 10 (folding) is shown as steps that point at the parts involved
 - every step names the guide, section and step it is based on, and links to the guide page
-- all 568 CAD instances outside the circuit boards are accounted for: moved in by a step, or
-  listed as not drawn with the reason
+- every CAD instance is accounted for: moved in by a step, or listed as not drawn with the
+  reason. (as first written: the 568 instances outside the circuit boards. the boards are
+  drawn as one part each, so all 5,070 are covered)
 - a transcript per chapter records what each guide step shows, every place the CAD differs
   from the guide, and what is not drawn
 - one list of findings for the Positron team and LDO: where the guide disagrees with itself
@@ -73,8 +76,9 @@ steps as guide 7. it is not used.
 
 ## the printer in the CAD
 
-3,428 unique solids placed 4,996 times, read by the Prusawire project's converter in 97
-seconds (`assembly.json` is 74 MB). millimetres, Z up. the printer stands deployed: base unit
+3,435 unique bodies placed 5,070 times, read in about two minutes (`assembly.json` is 75 MB).
+the first reading, with the Prusawire project's converter, gave 3,428 solids placed 4,996
+times: the reader has since learned to read the 74 surface bodies on the circuit boards. millimetres, Z up. the printer stands deployed: base unit
 at the bottom, Z column upright, the toolhead pointing up and the glass bed above it facing
 down. the model does not sit at the origin.
 
@@ -83,14 +87,14 @@ down. the model does not sit at the origin.
 | `Extruder BETA v1.1:1` | 51 | 0 | 60 x 43 x 62 |
 | `Z-Axis Assembly:1` | 95 | 0 | 56 x 64 x 262 |
 | `Bed Assembly:1` | 74 | 43 | 220 x 228 x 61 |
-| `Toolhead Assembly:1` | 646 | 585 | 78 x 83 x 37 |
+| `Toolhead Assembly:1` | 713 | 652 | 78 x 83 x 37 |
 | `Spool Holders:1` | 10 | 0 | 128 x 72 x 20 |
 | `Motion Assembly:1` | 167 | 0 | 237 x 235 x 59 |
-| `Touchscreen Assembly:1` | 3,352 | 3,338 | 92 x 80 x 61 |
-| `Base Unit Assembly:1` | 601 | 462 | 269 x 269 x 46 |
+| `Touchscreen Assembly:1` | 3,358 | 3,344 | 92 x 80 x 61 |
+| `Base Unit Assembly:1` | 602 | 463 | 269 x 269 x 46 |
 
-4,428 of the 4,996 instances are components on six circuit boards. the touch panel board alone
-is 3,338.
+4,502 of the 5,070 instances are components on six circuit boards. the touch panel board alone
+is 3,344.
 
 ## chapters
 
@@ -121,7 +125,11 @@ sub-assembly on the bench is drawn in the position it has on the printer.
 
 ### where the CAD and the guide are known to differ
 
-found by comparing names. each is settled in its chapter and recorded in the transcript.
+found by comparing names, before the chapters were written. the chapter work settled each one,
+and [docs/guide-findings.md](docs/guide-findings.md) holds the result. three rows turned out
+otherwise than the names suggested: the idler latch and the Z belt retainer are the guide's own
+current parts, the `M3x16 SHCS` belongs to the Lip Spool Holder and not to the shim, and the
+extruder is Extruder V2.
 
 | CAD | LDO's guide |
 |---|---|
@@ -157,7 +165,7 @@ does for wiring and belts.
 | 5 | a step names its source as guide, section and step numbers, in place of the Prusawire's `pages`. the page links to the guide page's section (`#section-1`, `#section-2`) | LDO's guides are web pages. they have no PDF and no anchor per step | Claude's call |
 | 6 | step text and tips are written in our own words from what the guide step shows and the CAD. LDO's sentences and pictures are not copied. transcripts hold our description of each guide step and its hardware, not LDO's text. a copy of the guide text for checking stays in `build/`, out of git | the Prusawire manual is GPL-3.0, so its tips were taken nearly verbatim. LDO's guide states no licence | Claude's call, until Erik says what LDO allows |
 | 7 | the project is GPL-3.0. the CAD is credited as CC BY-SA 4.0 in `CREDITS.md`, with the changes made to it | the viewer is GPL-3.0. Creative Commons names GPLv3 as a licence BY-SA 4.0 material may be adapted under, in that direction only | Claude's call |
-| 8 | each circuit board is one part, drawn simplified | as the Prusawire page draws bought-in assemblies. 4,428 solids are board components | carried over |
+| 8 | each circuit board is one part, drawn simplified | as the Prusawire page draws bought-in assemblies. 4,502 bodies are board components | carried over |
 | 9 | the code starts as a plain copy of the Prusawire interactive manual at `9d65b66`, recorded in `CREDITS.md` | see [approaches](#approaches-for-the-code) | Claude's call |
 | 10 | folding is shown as steps that point at parts. nothing rotates | the viewer moves parts along straight lines into their CAD position. a part that leaves, slides to another place or swings down needs a new kind of motion and a pose that lasts across steps | Claude's call |
 | 11 | one configuration is drawn: the CAD's V3.2.2. the guide's options are described in notes | the Prusawire rule: draw what the CAD has | carried over |

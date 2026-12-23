@@ -25,6 +25,9 @@ VORON Trident R2 interactive manual by Mairis Skuja (Iconic FAB), GPL-3.0.
 | a chapter pins itself to the CAD by product-tree names and instance counts | a re-export with renamed or re-nested components stops the build on purpose. fix the chapter's picks. never loosen a count to get a green build |
 | LDO's guides are the reference for the build, and they state no license | a step never says more than the guide step and the CAD support. no sentence and no picture of LDO's goes into git: step text is written in our own words, and the fetched guide text stays in `build/guide/`. differences go in `docs/transcripts/` under "CAD vs guide" |
 | LDO's guide pages carry no version and no date | `tools/guides.cjs` holds the step counts as read on 2026-12-23. a changed guide shows only when the pages are fetched again |
+| `build/hardware.json` numbers its simplified meshes by the bodies of `build/assembly.json` | after `npm run step`, run `npm run build` or `npm run build:hardware` before `npm run build:data`. with a stale `hardware.json` the model gets wrong meshes and nothing complains |
+| a chapter may not depend on the order in which the CAD lists its instances | `tests/chapters.test.cjs` reorders the whole list three ways and compares what every chapter draws. choose among same-named solids by geometry (`at`, `inside`, `meshVolume`, a sort by position), never by list position |
+| chapters 01 to 07 are built on the bench, and a bench-built part without a parent shows on the printer from the next printer step on | a later step without `bench` must carry it on with movers marked `again`. `tests/coverage.test.cjs` names every part that is left stranded |
 | `tools/teardown/` is vendored third-party code (MIT, Jakub Krehel) | keep it byte-identical to its upstream. no house headers, no reformatting |
 | `src/`, `tools/` (without `tools/chapters/`), `tests/` and `scripts/` started as copies from `erikbuild/prusawire-interactive-manual` at `9d65b66` | a fix made in one manual is ported to the other by diffing against that commit. keep changes to the copied files small so the diff stays readable |
 | `.claude/` is not in git | a clone has no agent rules, hooks or review setup. the Makefile, `scripts/` and the commit hooks must run without it. `tests/repo-config.test.cjs` fails when one of them names a path under `.claude/` |
@@ -38,9 +41,28 @@ apply the two-search test: **if a future reader could find it with two greps, le
 what belongs here is the decision, the constraint that forced it, the alternative rejected, and
 the measurement nobody will repeat.
 
-- 2026-12-23 - the STEP export of 2026-01-26 (`Positron V3.2.2 Clean v22`) reads as 3,428
-  unique solids placed 4,996 times, in about 100 seconds. 4,428 of the instances are
-  components on six circuit boards (the touch panel board alone is 3,338), 568 are the
+- 2026-12-23 - the manual is complete at 241 steps and 447 parts. every one of the 5,070 CAD
+  bodies is drawn (5,062) or left out with a reason (8: printed-in supports, two duplicate
+  inserts). the model file is 7.3 MiB, so no circuit board component was left out for size:
+  the limit set in the plan was 16 MB.
+- 2026-12-23 - two parts of the CAD are in no guide and are drawn where the CAD has them, with
+  a note and no instruction: the Lip Spool Holder (a mod from the Positron repository, where
+  the guide's Z top stopper goes) and a Z endstop shim under the bed carriage block. a tab
+  under the Z drive outer housing is left out: it shares volume with the motor and reaches
+  below the feet. all three are questions in `docs/guide-findings.md`. owner's call pending.
+- 2026-12-23 - the STEP reader also reads surface bodies. 74 leaf shapes of the STEP hold no
+  solid, all on circuit boards, the mainboard's own board among them. rejected: leaving them
+  out, which drew the mainboard as loose components.
+- 2026-12-23 - the walk through every step in `tests/e2e.test.cjs` waits 60 ms per step.
+  Chrome ignores `history.replaceState` beyond 200 calls in 10 seconds, the page sets the
+  step's address that way, and the walk clicked faster, so the address stopped at step 200.
+  the page was not changed: a reader cannot click that fast.
+- 2026-12-23 - the chapters were written by subagents, one per LDO guide, each owning only its
+  module and its transcript and building into `build/chNN`. the engine, the tests, the
+  rulings and the commits stayed in one hand.
+- 2026-12-23 - the STEP export of 2026-01-26 (`Positron V3.2.2 Clean v22`) reads as 3,435
+  unique bodies placed 5,070 times, in about two minutes. 4,502 of the instances are
+  components on six circuit boards (the touch panel board alone is 3,344), 568 are the
   mechanical printer.
 - 2026-12-23 - the code is a plain copy of the Prusawire interactive manual at `9d65b66`, not
   a shared engine. a shared engine means a refactor of the published Prusawire repository and
