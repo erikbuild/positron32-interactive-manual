@@ -5,6 +5,7 @@
 ### added
 
 - manual: chapter 07, Spool Holder (LDO guide 7): the two spool holders, built on the bench in three steps
+- manual: chapter 01, Extruder (LDO guide 1): the extruder on the bench in 21 steps. the CAD holds Extruder V2 where the guide documents the kit's first extruder, and the notes say where the two differ
 - page: under every step, the guide, section and step it is based on, linked to that section of LDO's guide
 - records: `docs/transcripts/07-spool-holder.md`, and `docs/writing-a-chapter.md` describes how a chapter is written and checked
 - build: `tests/coverage.test.cjs` checks the whole manual: all ten guides, every installation step cited, every CAD instance accounted for, every bench-built part carried onto the printer, one finale. it passes when the last chapter is written
