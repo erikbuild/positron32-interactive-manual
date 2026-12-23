@@ -64,7 +64,7 @@ conditions the spec implies and a reader will meet. each has its test in the tas
 
 ---
 
-## task 1: import the engine and the repository config
+## Task 1: import the engine and the repository config
 
 **Files:**
 - Create: everything under "copied" above, `AGENTS.md`, `CREDITS.md`, `docs/CHANGELOG.md`
@@ -92,7 +92,7 @@ diff -r tools/teardown /Users/erik/Code/prusawire-interactive-manual/tools/teard
 - [ ] **Step 8: verify.** `node --test tests/catalog.test.cjs tests/part-source.test.cjs tests/snap.test.cjs tests/repo-config.test.cjs tests/publish-pages.test.cjs tests/step.test.cjs tests/browser.test.cjs` passes
 - [ ] **Step 9:** commit `chore: import the interactive manual code from the prusawire project`
 
-## task 2: read the CAD
+## Task 2: read the CAD
 
 **Files:**
 - Create: `tools/step/names.py`, `tools/tree.cjs`, `tests/tree.test.cjs`, `tests/chapters.test.cjs`
@@ -140,7 +140,7 @@ test('no component name is left in the broken encoding', () => {
 
 - [ ] **Step 9:** commit `feat: read the positron CAD with its component names repaired`
 
-## task 3: a step cites its guide step
+## Task 3: a step cites its guide step
 
 **Files:**
 - Create: `tools/guides.cjs`, `tests/fixtures/guides.cjs`, `tests/fixtures/miscited/01-miscited.cjs`, `tests/fixtures/unguided/01-unguided.cjs`
@@ -188,7 +188,7 @@ test('a step that cites a step its guide does not have is refused', ...)        
 - [ ] **Step 5:** run `node --test tests/catalog.test.cjs tests/snap.test.cjs`: pass
 - [ ] **Step 6:** commit `feat: cite the guide step each step is based on`
 
-## task 4: account for every CAD instance
+## Task 4: account for every CAD instance
 
 **Files:**
 - Modify: `tools/catalog.cjs`, `tools/build-data.cjs`, `tests/catalog.test.cjs`, `tests/fixtures/chapters/02-hardware.cjs`
@@ -210,7 +210,7 @@ test('the loader reports the instances no chapter accounts for', ...)           
 - [ ] **Step 4:** run: pass
 - [ ] **Step 5:** commit `feat: account for every CAD instance, drawn or left out`
 
-## task 5: hardware names and part kinds
+## Task 5: hardware names and part kinds
 
 **Files:**
 - Create: `tools/hardware-names.cjs`, `tests/hardware-names.test.cjs`
@@ -239,7 +239,7 @@ const kinds = {
 - [ ] **Step 4:** run: pass. `npm run build:hardware` prints the mesh count and the triangles before and after: record both in the commit body
 - [ ] **Step 5:** commit `feat: simplify the positron's hardware and bought-in assemblies`
 
-## task 6: the guide text for chapter authors
+## Task 6: the guide text for chapter authors
 
 **Files:**
 - Create: `tools/guide.cjs`, `tests/guide.test.cjs`
@@ -284,7 +284,7 @@ node --test --test-name-pattern="start page|Next reaches every step|opens by its
    all pass. `tests/coverage.test.cjs` and the other e2e tests are expected to fail until task 17
 9. commit `feat: add chapter NN, <title>` with its changelog entry
 
-## task 7: the first chapter end to end (07, spool holder)
+## Task 7: the first chapter end to end (07, spool holder)
 
 the smallest chapter, written first so that every tool runs once.
 
@@ -316,7 +316,7 @@ test('the finale is the step that completes the printer', ...)                  
 - [ ] **Step 7:** the gate of the chapter loop passes
 - [ ] **Step 8:** commit `feat: add chapter 07, spool holder, and the guide reference on the page`
 
-## task 8: the page is the Positron's
+## Task 8: the page is the Positron's
 
 **Files:**
 - Modify: `src/page.html`, `src/app.js`, `tools/build-page.cjs`, `tools/record-social.mjs`, `src/assets/favicon.svg` (only if it shows another project's mark), `tests/e2e.test.cjs`
@@ -330,39 +330,109 @@ test('the finale is the step that completes the printer', ...)                  
 - [ ] **Step 4:** `npm run build`, run the e2e tests named in the chapter gate plus the three above: pass. `grep -ri prusawire src tools/build-*.cjs tools/record-social.mjs` finds only the credit lines
 - [ ] **Step 5:** commit `feat: name the page, its links and its credits for the positron`
 
-## tasks 9 to 15: the bench chapters and the base plate
+## the bench chapters and the base plate
 
-each runs the chapter loop. the facts below come from names in the product tree and the guide text. the chapter work settles what they leave open.
+tasks 9 to 15 each run the chapter loop. their facts come from names in the product tree and the guide text. the chapter work settles what they leave open.
 
-| task | chapter file | guide | prefix | CAD subtrees | publishes |
-|---|---|---|---|---|---|
-| 9 | `01-extruder.cjs` | 1 | `ext-` | `Extruder BETA v1.1:1` without the motor, the planetary gears and their cover, and without two M4x10 BHCS and two M4 nuts | `assemblies.extruder` |
-| 10 | `04-bed-v-holder.cjs` | 4 | `vh-` | in `Bed Assembly:1`: `V Holder [CNC]`, two `Thumbscrew M3x12`, two `M3x22 Standoff`, two `Spring 1x8x10`, the `bed_spring_retainer_ring` solids, two `M3x3 Disc Head Screw` | `assemblies.vHolder` |
-| 11 | `03-z-drive.cjs` | 3 | `zdrv-` | `Motion Assembly:1/Z Drive Assembly:1` | `assemblies.zDrive` |
-| 12 | `05-touch-panel.cjs` | 5 | `touch-` | `Touchscreen Assembly:1` | `assemblies.touchPanel` |
-| 13 | `06-toolhead.cjs` | 6 | `th-` | in `Toolhead Assembly:1`: the belt retainer block and its inserts, the bottom plate, the hotend assembly with its fan and four M2.5x14 wafer head screws, the screws of guide steps 1 and 3 | `assemblies.toolhead` |
-| 14 | `02-z-column.cjs` | 2 | `zcol-` | `Z-Axis Assembly:1` without `Z Joint Base Block [CNC]`, its M3x25 SHCS, `Z Joint Right Plate [CNC]` with its dowel, three M4 nuts and three M4x10 BHCS, and `M6x23 Thumb Screw [CNC]`. in `Bed Assembly:1`: `Z Carriage Block [CNC]`, `Z Carriage PCB V1.4:1`, `z_pcb_spacer`, `z_belt_retainer_alternative:1`, the M2.5x6 SHCS, M2.5x14 BHCS and M3x12 SHCS | `assemblies.zColumn`, which includes the extruder |
-| 15 | `08-base-plate.cjs` | 8 | `base-` | `Base Unit Assembly:1` without the zip tie anchor and its screw. in `Motion Assembly:1`: `A Drive Assembly:1`, `B Drive Assembly:1`, `Rear Idler Tensioner Assembly:1`, `MGN12C-235:1` and its screws. `Z Joint Base Block [CNC]` and its M3x25 SHCS | none: this is the printer |
+## Task 9: chapter 01, extruder
 
-**To settle per chapter:**
+**Files:**
+- Create: `tools/chapters/01-extruder.cjs`, `docs/transcripts/01-extruder.md`
+- Modify: `tests/chapters.test.cjs`, `docs/CHANGELOG.md`
 
-- **01:** the extruder is probably Extruder V2 in its thumb screw form (the public repository has `extruder_v2_main_body_m3thumbscrew`). guide 1 documents the kit's first extruder. draw the CAD in guide 1's steps, note each difference (screw sizes, inserts, the motor plate with the Z endstop), cite the wiki's Extruder V2 page in a note. guide step 4 (check the filament path) is a step without movers. all steps are bench steps
-- **04:** the guide says the standoffs arrive pre-assembled. the CAD has four retainer ring solids for two rings: look at them before naming parts
-- **03:** guide step 1 is a diagram: a step without movers that frames the finished drive. the belt is not in the CAD. `Z Drive Main Body [3DP]` is three solids and `Z Drive Outer Housing [3DP]` two: one part each unless a solid is a printed-in support, which is left out
-- **05:** the board is one part of 3,338 solids. the Wi-Fi antenna and the SD card are `extras`. the CAD has M2.5x6 BHCS where the guide says FHCS
-- **06:** the hotend arrives assembled: one part, kind `toolhead`. the fan and its screws move in guide step 2
-- **02:** the largest bench chapter. the extruder is carried on in guide step 13 with movers marked `again`, in a bench step. `Steve Idler Latch v32` stands where the guide's tension arm does. `Lip Spool Holder:1`, `z_endstop_shim` and its M3x16 SHCS are in no guide: they appear in place in the step that completes the column, each with a note, and go on the findings list. the bed cable guide, the Z top stopper, the alignment jigs and the edge connector tool are not in the CAD by name: look at the unnamed bodies first. the thumb screw the guide uses as a locator in step 6 is installed in chapter 09
-- **08:** 28 guide steps. the base plate is the first mover of the chapter, and no step is a bench step except those that prepare a part off the plate (the motors in guide step 3, the front bumper in 9, the side panels in 12, the tensioner block in 19). the Z drive is carried on in guide step 7 with `again`. the mainboard and the switch board are one part each. wiring (guide step 8), the light guide strips and the power switch are steps without movers or `extras`
+**Chapter facts:** guide 1, id prefix `ext-`.
+- CAD: `Extruder BETA v1.1:1` without the motor, the planetary gears and their cover, and without two M4x10 BHCS and two M4 nuts
+- publishes: `assemblies.extruder`
+- to settle: the extruder is probably Extruder V2 in its thumb screw form (the public repository has `extruder_v2_main_body_m3thumbscrew`). guide 1 documents the kit's first extruder. draw the CAD in guide 1's steps, note each difference (screw sizes, inserts, the motor plate with the Z endstop), cite the wiki's Extruder V2 page in a note. guide step 4 (check the filament path) is a step without movers. all steps are bench steps
 
-- [ ] **Task 9:** chapter 01
-- [ ] **Task 10:** chapter 04
-- [ ] **Task 11:** chapter 03
-- [ ] **Task 12:** chapter 05
-- [ ] **Task 13:** chapter 06
-- [ ] **Task 14:** chapter 02
-- [ ] **Task 15:** chapter 08
+- [ ] **Step 1:** run the chapter loop
+- [ ] **Step 2:** commit `feat: add chapter 01, extruder`
 
-## task 16: chapter 09, final assembly
+## Task 10: chapter 04, bed V holder
+
+**Files:**
+- Create: `tools/chapters/04-bed-v-holder.cjs`, `docs/transcripts/04-bed-v-holder.md`
+- Modify: `tests/chapters.test.cjs`, `docs/CHANGELOG.md`
+
+**Chapter facts:** guide 4, id prefix `vh-`.
+- CAD: in `Bed Assembly:1`: `V Holder [CNC]`, two `Thumbscrew M3x12`, two `M3x22 Standoff`, two `Spring 1x8x10`, the `bed_spring_retainer_ring` solids, two `M3x3 Disc Head Screw`
+- publishes: `assemblies.vHolder`
+- to settle: the guide says the standoffs arrive pre-assembled. the CAD has four retainer ring solids for two rings: look at them before naming parts. all steps are bench steps
+
+- [ ] **Step 1:** run the chapter loop
+- [ ] **Step 2:** commit `feat: add chapter 04, bed V holder`
+
+## Task 11: chapter 03, Z drive
+
+**Files:**
+- Create: `tools/chapters/03-z-drive.cjs`, `docs/transcripts/03-z-drive.md`
+- Modify: `tests/chapters.test.cjs`, `docs/CHANGELOG.md`
+
+**Chapter facts:** guide 3, id prefix `zdrv-`.
+- CAD: `Motion Assembly:1/Z Drive Assembly:1`
+- publishes: `assemblies.zDrive`
+- to settle: guide step 1 is a diagram: a step without movers that frames the finished drive. the belt is not in the CAD. `Z Drive Main Body [3DP]` is three solids and `Z Drive Outer Housing [3DP]` two: one part each unless a solid is a printed-in support, which is left out. all steps are bench steps
+
+- [ ] **Step 1:** run the chapter loop
+- [ ] **Step 2:** commit `feat: add chapter 03, Z drive`
+
+## Task 12: chapter 05, touch panel
+
+**Files:**
+- Create: `tools/chapters/05-touch-panel.cjs`, `docs/transcripts/05-touch-panel.md`
+- Modify: `tests/chapters.test.cjs`, `docs/CHANGELOG.md`
+
+**Chapter facts:** guide 5, id prefix `touch-`.
+- CAD: `Touchscreen Assembly:1`
+- publishes: `assemblies.touchPanel`
+- to settle: the board is one part of 3,338 solids. the Wi-Fi antenna and the SD card are `extras`. the CAD has M2.5x6 BHCS where the guide says FHCS. all steps are bench steps. the panel stands beside the printer in the CAD and is carried there in task 16
+
+- [ ] **Step 1:** run the chapter loop
+- [ ] **Step 2:** commit `feat: add chapter 05, touch panel`
+
+## Task 13: chapter 06, toolhead
+
+**Files:**
+- Create: `tools/chapters/06-toolhead.cjs`, `docs/transcripts/06-toolhead.md`
+- Modify: `tests/chapters.test.cjs`, `docs/CHANGELOG.md`
+
+**Chapter facts:** guide 6, id prefix `th-`.
+- CAD: in `Toolhead Assembly:1`: the belt retainer block and its inserts, the bottom plate, the hotend assembly with its fan and four M2.5x14 wafer head screws, the screws of guide steps 1 and 3
+- publishes: `assemblies.toolhead`
+- to settle: the hotend arrives assembled: one part, kind `toolhead`. the fan and its screws move in guide step 2. all steps are bench steps. the rest of `Toolhead Assembly:1` belongs to task 16
+
+- [ ] **Step 1:** run the chapter loop
+- [ ] **Step 2:** commit `feat: add chapter 06, toolhead`
+
+## Task 14: chapter 02, Z column
+
+**Files:**
+- Create: `tools/chapters/02-z-column.cjs`, `docs/transcripts/02-z-column.md`
+- Modify: `tests/chapters.test.cjs`, `docs/CHANGELOG.md`
+
+**Chapter facts:** guide 2, id prefix `zcol-`.
+- CAD: `Z-Axis Assembly:1` without `Z Joint Base Block [CNC]`, its M3x25 SHCS, `Z Joint Right Plate [CNC]` with its dowel, three M4 nuts and three M4x10 BHCS, and `M6x23 Thumb Screw [CNC]`. in `Bed Assembly:1`: `Z Carriage Block [CNC]`, `Z Carriage PCB V1.4:1`, `z_pcb_spacer`, `z_belt_retainer_alternative:1`, the M2.5x6 SHCS, M2.5x14 BHCS and M3x12 SHCS. the two M4x10 BHCS and two M4 nuts of the extruder
+- publishes: `assemblies.zColumn`, which includes the roots of `assemblies.extruder`
+- to settle: the largest bench chapter. the extruder is carried on in guide step 13 with movers marked `again`, in a bench step. `Steve Idler Latch v32` stands where the guide's tension arm does. `Lip Spool Holder:1`, `z_endstop_shim` and its M3x16 SHCS are in no guide: they appear in place in the step that completes the column, each with a note, and go on the findings list. the bed cable guide, the Z top stopper, the alignment jigs and the edge connector tool are not in the CAD by name: look at the unnamed bodies first. the thumb screw the guide uses as a locator in step 6 is installed in chapter 09
+
+- [ ] **Step 1:** run the chapter loop
+- [ ] **Step 2:** commit `feat: add chapter 02, Z column`
+
+## Task 15: chapter 08, base plate
+
+**Files:**
+- Create: `tools/chapters/08-base-plate.cjs`, `docs/transcripts/08-base-plate.md`
+- Modify: `tests/chapters.test.cjs`, `docs/CHANGELOG.md`
+
+**Chapter facts:** guide 8, id prefix `base-`.
+- CAD: `Base Unit Assembly:1` without the zip tie anchor and its screw. in `Motion Assembly:1`: `A Drive Assembly:1`, `B Drive Assembly:1`, `Rear Idler Tensioner Assembly:1`, `MGN12C-235:1` and its screws. `Z Joint Base Block [CNC]` and its M3x25 SHCS
+- publishes: nothing: this is the printer
+- to settle: 28 guide steps. the base plate is the first mover of the chapter, and no step is a bench step except those that prepare a part off the plate (the motors in guide step 3, the front bumper in 9, the side panels in 12, the tensioner block in 19). the Z drive is carried on in guide step 7 with `again`. the mainboard and the switch board are one part each. wiring (guide step 8), the light guide strips and the power switch are steps without movers or `extras`
+
+- [ ] **Step 1:** run the chapter loop
+- [ ] **Step 2:** commit `feat: add chapter 08, base plate`
+
+## Task 16: chapter 09, final assembly
 
 **Files:**
 - Create: `tools/chapters/09-final-assembly.cjs`, `docs/transcripts/09-final-assembly.md`
@@ -374,7 +444,7 @@ each runs the chapter loop. the facts below come from names in the product tree 
 - [ ] **Step 2:** run the chapter loop
 - [ ] **Step 3:** commit `feat: add chapter 09, final assembly`
 
-## task 17: chapter 10, folding, and the whole-manual gate
+## Task 17: chapter 10, folding, and the whole-manual gate
 
 **Files:**
 - Create: `tools/chapters/10-folding.cjs`, `docs/transcripts/10-folding.md`, `docs/transcripts/00-whole-model.md`, `docs/guide-findings.md`
@@ -387,7 +457,7 @@ each runs the chapter loop. the facts below come from names in the product tree 
 - [ ] **Step 4:** `docs/transcripts/00-whole-model.md` from `build/accounting.json`: the CAD groups, how many instances each chapter draws, every left-out group with its reason. `docs/guide-findings.md`: every "CAD vs guide" entry that is a likely error in the guide, a part the guide does not document, or a question for the Positron team
 - [ ] **Step 5:** commit `feat: add chapter 10, folding, and the whole-model record`
 
-## task 18: the documents
+## Task 18: the documents
 
 **Files:**
 - Create: `README.md`
@@ -398,13 +468,13 @@ each runs the chapter loop. the facts below come from names in the product tree 
 - [ ] **Step 3:** `make preflight` and `npm test` pass
 - [ ] **Step 4:** commit `docs: describe the project, its commands and its decisions`
 
-## task 19: review
+## Task 19: review
 
 - [ ] **Step 1:** an independent review of the whole branch against `SPEC.md` and this plan, by a reviewer that has not seen the work (the Prusawire project used a second model at high effort)
 - [ ] **Step 2:** every accepted finding is fixed test first, one finding per commit
 - [ ] **Step 3:** walk the whole manual once in a browser: `npm run serve`, every chapter, the exploded view, one export
 
-## task 20: publish (waits for Erik)
+## Task 20: publish (waits for Erik)
 
 - [ ] **Step 1:** Erik names the repository and the address. `REPO_URL` and `CANONICAL` in `tools/build-page.cjs` are set, with the e2e test of the source link
 - [ ] **Step 2:** Erik merges `wip/positron-manual`, adds the remote and pushes. `npm run deploy` publishes `dist/`
