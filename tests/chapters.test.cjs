@@ -31,24 +31,27 @@ test('no component name holds a line break', () => {
   assert.deepEqual([...new Set(broken.map(i => JSON.stringify(i.name)))], []);
 });
 
-const catalog = require('../tools/catalog.cjs');
+const {drawn, reordered} = require('./support/drawn.cjs');
 
-// The solid a part is made of, named by its mesh, which stays the same when instances move in the list.
-const protoOf = (asm, partId) => asm.instances[catalog(asm, {only: null}).parts.find(p => p.id === partId).inst[0]].proto;
-// The assembly with the instances at `positions` put in the given order: order[to] = from.
-const reordered = (positions, order) => {
-  const instances = [...assembly.instances];
-  order.forEach((from, to) => { instances[positions[to]] = assembly.instances[positions[from]]; });
-  return {...assembly, instances};
-};
+// The lines of `a` that `b` lacks, cut short: a part of a circuit board is thousands of solids.
+const missingFrom = (a, b) => { const has = new Set(b); return a.filter(line => !has.has(line)).slice(0, 5).map(line => line.slice(0, 240)); };
 
-test('the three printed parts of a spool holder are the same whatever order the CAD lists them in', () => {
-  const bodies = assembly.instances.map((x, i) => i).filter(i => /Spool Holders:1\/PV3 Portable Spool Holder \[3DP\] v2\.step:1\/PV3 Portable Spool Holder \[3DP\]/.test(assembly.instances[i].path.join('/')));
-  assert.equal(bodies.length, 3);
-  const ids = ['spool-a-2', 'spool-b-2', 'spool-c-2'];
-  const asExported = ids.map(id => protoOf(assembly, id));
+test('what the chapters draw does not depend on the order in which the CAD lists its instances', () => {
+  const n = assembly.instances.length;
+  const asExported = drawn(assembly, {only: null});
+  // A shuffle that is the same on every run.
+  let seed = 20261223;
+  const random = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+  const shuffled = Array.from({length: n}, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; }
+  const orders = {
+    reversed: Array.from({length: n}, (_, i) => n - 1 - i),
+    rotated: Array.from({length: n}, (_, i) => (i + 1777) % n),
+    shuffled
+  };
 
-  for (const order of [[2, 1, 0], [1, 2, 0], [2, 0, 1]]) {
-    assert.deepEqual(ids.map(id => protoOf(reordered(bodies, order), id)), asExported, `order ${order}`);
+  for (const [name, order] of Object.entries(orders)) {
+    const again = drawn(reordered(assembly, order), {only: null});
+    assert.deepEqual({missing: missingFrom(asExported, again), added: missingFrom(again, asExported)}, {missing: [], added: []}, `instances ${name}`);
   }
 });

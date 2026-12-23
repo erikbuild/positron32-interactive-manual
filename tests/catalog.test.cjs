@@ -7,6 +7,7 @@ const path = require('node:path');
 const catalog = require('../tools/catalog.cjs');
 const assembly = require('./fixtures/assembly.cjs');
 const guides = require('./fixtures/guides.cjs');
+const {drawn, reordered} = require('./support/drawn.cjs');
 
 const chaptersDir = path.join(__dirname, 'fixtures/chapters');
 const PLATE = 0, BRACKET = 1, SCREW_IN_BRACKET = 2, SCREW_IN_PLATE = 3, WEDGE = 4;
@@ -239,4 +240,28 @@ test('the part kinds are the Positron\'s, in the order the parts list shows them
   ]);
   assert.equal(kinds.plate, 'Machined plates and blocks');
   assert.equal(kinds.motion, 'Pulleys, idlers and gears');
+});
+
+// The fixture assembly with its two screws listed the other way round.
+const SCREWS_SWAPPED = [PLATE, BRACKET, SCREW_IN_PLATE, SCREW_IN_BRACKET, WEDGE];
+
+test('drawn describes the same manual when a chapter chooses solids by where they are', () => {
+  const options = {chaptersDir, guides, only: null};
+
+  assert.deepEqual(drawn(reordered(assembly(), SCREWS_SWAPPED), options), drawn(assembly(), options));
+});
+
+test('drawn tells apart a manual whose chapter takes a solid by its position in the CAD list', () => {
+  const options = {chaptersDir: path.join(__dirname, 'fixtures/ordered'), guides, only: null};
+
+  assert.notDeepEqual(drawn(reordered(assembly(), SCREWS_SWAPPED), options), drawn(assembly(), options));
+});
+
+test('drawn names parts, what moves in a step, and what is left out, each by the place of its solids', () => {
+  const lines = drawn(assembly(), {chaptersDir, guides, only: null});
+
+  assert.ok(lines.includes('part|Bracket|accent||[[10,10,0],[30,30,40]]|on [[0,0,0],[100,100,10]]'), lines.join('\n'));
+  assert.ok(lines.includes('frame-bracket|moves|[[10,10,0],[30,30,40]]|[0,0,50]|0|'), lines.join('\n'));
+  assert.ok(lines.includes('frame-bracket|bench|[[0,0,0],[100,100,10]]'), lines.join('\n'));
+  assert.ok(lines.includes('left out|a tool, not part of the printer|[[0,0,0],[6,6,6]]'), lines.join('\n'));
 });
