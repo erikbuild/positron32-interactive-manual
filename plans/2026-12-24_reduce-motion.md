@@ -65,3 +65,5 @@ measured in headless Chrome on the built page, with the button and with it hidde
 so on phones 390 to 412 px wide the button costs a second row of 40 px. nothing is covered.
 the Prusawire page has two rows at 390 px with or without the button, so the question did not
 come up there. left as ported: whether to win the row back is the owner's call.
+
+Erik, 2026-12-24: "leave it". the second row stays.
