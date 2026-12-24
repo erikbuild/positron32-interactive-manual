@@ -10,6 +10,7 @@
 
 ### changed
 
+- front page: with *Reduce motion* on it shows the printer assembled, the loop's first frame, where it showed the exploded view at 70% spacing. turning it on while the loop plays jumps to that picture, also when the system setting turns it on, and turning it off starts the loop from it. a view or a spacing the viewer has set is left alone. ported from the Prusawire manual
 - page: the notice on the front page names the two parts where the manual and not LDO's guide is to be followed, because LDO's guides do not cover them: Extruder V2 and the Lip Spool Holder
 - manual: chapter 02 shows how the Lip Spool Holder is put together and put on the Z column, in steps worked out from the CAD and the Positron repository's files: the bearing onto the lip part, the keystone part, three flat head screws, then onto the column. the holder had come on as one piece. chapter 02 has 41 steps, the manual 245
 - manual: the tab under the Z drive outer housing is a printed support, and chapter 03 tells the builder to break it off before the inserts go in

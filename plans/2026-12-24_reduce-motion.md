@@ -67,3 +67,17 @@ the Prusawire page has two rows at 390 px with or without the button, so the que
 come up there. left as ported: whether to win the row back is the owner's call.
 
 Erik, 2026-12-24: "leave it". the second row stays.
+
+## the front page assembled
+
+Erik, 2026-12-24: "port that third reduce motion over". the Prusawire manual's `6e7fcd2`, made
+after the two above were ported: with Reduce motion on, the front page loop waits on its first
+frame, the assembled printer at 0% spacing, where it showed the exploded view at 70%. its
+design is in `plans/2026-12-24_front-page-assembled.md` there.
+
+- [x] its tests first: five seen failing for the reason named (Spacing 70 or mid-loop where 0 is
+      wanted, the drawing not the one at no spacing), and the guard for a spacing the viewer
+      has set passing, as there
+- [x] `src/app.js`: the same lines as the Prusawire commit but for "the finale" in a comment.
+      twelve of twelve Reduce motion tests pass
+- [x] README display line, `docs/CHANGELOG.md`, `npm run build`, `npm test`, commit
