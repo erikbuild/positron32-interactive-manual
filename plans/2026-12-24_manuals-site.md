@@ -8,7 +8,7 @@ repository of the Positron3D organisation that holds both built sites.
 | Positron V3.2 | https://manuals.positron3d.com/positron-32/ | https://erikbuild.github.io/positron32-interactive-manual/ |
 | Prusawire 2026.R1 | https://manuals.positron3d.com/prusawire-r1/ | https://erikbuild.github.io/prusawire-interactive-manual/ |
 
-**Erik, 2026-12-24: "Go, and yes" to the name, "CNAME is done", and "let's start with just the positron and we'll add in Prusawire after once I'm happy with it".** the steps for the Prusawire repository wait for his word.
+**Erik, 2026-12-24: "Go, and yes" to the name, "CNAME is done", and "let's start with just the positron and we'll add in Prusawire after once I'm happy with it".** the Prusawire followed the same day, on his word.
 
 ## what was found, 2026-12-24
 
@@ -138,9 +138,13 @@ each of 11 breakages of these guards fails a test. left as they are, all minor:
       `https://manuals.positron3d.com/positron-32/#zcol-cap` and shows that step
 - [x] records here: README, `AGENTS.md`, changelog, `SPEC.md` decision 13, and the homepage of
       `erikbuild/positron32-interactive-manual`
-- [ ] the Prusawire repository, once Erik is happy with the Positron: the same script and
-      tests, `CANONICAL`, a `deploy` script that names `prusawire-r1`, a line on the root page
-      and a row in the site repository's README, the forwarding page, its records
+- [x] the Prusawire repository. Erik, 2026-12-24: "add in the prusawire now, you can commit
+      there". the same script and tests, its address and folder `prusawire-r1`, a line on the
+      root page and a row in the site repository's README (`29444db` there), the forwarding
+      page, its records: `e3ac9dc`, `f2c1bfe` and its own plan there. its publish left this
+      manual's folder the same tree, `ea564a9`, and the site branch one commit, `d6fb45f`.
+      both live folders are byte-identical to their builds, the root page lists both, and both
+      first addresses forward with the step
 
 ## the forwarding page's push
 

@@ -42,7 +42,7 @@ what belongs here is the decision, the constraint that forced it, the alternativ
 the measurement nobody will repeat.
 
 - 2026-12-24 - the manual lives at https://manuals.positron3d.com/positron-32/, a folder of the
-  site repository `Positron3D/manuals`, where the Prusawire manual is to follow as
+  site repository `Positron3D/manuals`, beside the Prusawire manual at
   `/prusawire-r1`. GitHub Pages serves one custom domain from one repository, so both built
   sites are published into one. rejected: a path under `positron.positron3d.com`, and Cloudflare
   rules, whose Host header and DNS overrides are Enterprise-only. the site branch stays one
