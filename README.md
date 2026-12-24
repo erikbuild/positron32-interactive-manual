@@ -8,7 +8,7 @@ it is a copy of the [Prusawire interactive manual](https://github.com/erikbuild/
 
 | what | where |
 |---|---|
-| this interactive manual | not published yet. `REPO_URL` and `CANONICAL` in `tools/build-page.cjs` are empty until it has an address |
+| this interactive manual | https://erikbuild.github.io/positron32-interactive-manual/ |
 | LDO's assembly guides | https://ldomotion.com/guides |
 | Positron (printer, CAD, printed parts) | https://github.com/Positron3D/Positron |
 | Positron wiki | https://wiki.positron3d.com |

@@ -41,6 +41,12 @@ apply the two-search test: **if a future reader could find it with two greps, le
 what belongs here is the decision, the constraint that forced it, the alternative rejected, and
 the measurement nobody will repeat.
 
+- 2026-12-24 - the site is published at https://erikbuild.github.io/positron32-interactive-manual/
+  from the public repository `erikbuild/positron32-interactive-manual`, "for now" in the owner's
+  words. rejected: the `Positron3D` organisation, of which the owner is a member. a transfer
+  changes the page's address, which is named in `tools/build-page.cjs` and the README. the
+  front page's notice names Extruder V2 and the Lip Spool Holder as the exceptions to "where
+  the two differ, follow the guide". owner's calls.
 - 2026-12-24 - the guidler of Extruder V2 goes in after the bottom plate, from the back, turned
   open about 30 degrees: the order chapter 01 already had. the owner was shown both orders in
   pictures and chose it. rejected: before the bottom plate, from below, which the CAD also

@@ -21,7 +21,8 @@ step they come from. no install.
 ## who it is for **(Claude's call)**
 
 people building an LDO Positron V3.2 kit, with LDO's guide open beside it. LDO's guide stays
-the reference: where the two differ, the builder follows the guide. the page adds what the
+the reference: where the two differ, the builder follows the guide (but for Extruder V2 and
+the Lip Spool Holder, which LDO's guides do not cover: decision 4). the page adds what the
 guide's still pictures cannot show: which part goes where, from which side, in which order.
 
 the other reading is that this page becomes the V3.2.2 assembly manual the wiki does not have
@@ -170,7 +171,7 @@ does for wiring and belts.
 | 10 | folding is shown as steps that point at parts. nothing rotates | the viewer moves parts along straight lines into their CAD position. a part that leaves, slides to another place or swings down needs a new kind of motion and a pose that lasts across steps | Claude's call |
 | 11 | one configuration is drawn: the CAD's V3.2.2. the guide's options are described in notes | the Prusawire rule: draw what the CAD has | carried over |
 | 12 | `source/` is in Git LFS and left out of a plain clone | done at `git init`, as approved | Erik |
-| 13 | published like the Prusawire page: `npm run deploy` replaces an orphan `gh-pages` branch. the address stays empty in `tools/build-page.cjs` until Erik names it | where it lives and under whose name is not decided | open |
+| 13 | published like the Prusawire page: `npm run deploy` replaces an orphan `gh-pages` branch. the address is https://erikbuild.github.io/positron32-interactive-manual/, from the public repository `erikbuild/positron32-interactive-manual` | "make it public, publish under github pages for now". Erik chose his own account over the `Positron3D` organisation when asked | Erik, 2026-12-24 |
 | 14 | the page is titled "Positron V3.2 interactive manual" and states the CAD version (V3.2.2, export of 2026-01-26). no logo. colours follow once Erik says whether the Positron brand tokens may be used | the guide says V3.2, the CAD says V3.2.2 | Claude's call |
 | 15 | Node 24, Python 3.12 through uv with `cadquery-ocp==8.0.1.1.0`, Chrome for the browser tests | the Prusawire project's pins. the converter read this STEP with them | carried over |
 | 16 | repository config as in the Prusawire project: commit hooks, audits, `AGENTS.md` with a `CLAUDE.md` shim, `.claude/` out of git, the changelog at `docs/CHANGELOG.md` | house convention | carried over |
@@ -220,8 +221,8 @@ duplication, and it is Erik's to overturn.
 | 2 | what may we do with LDO's wording and pictures? | nothing copied | whether tips can be taken nearly verbatim and transcripts can hold the guide text, as in the Prusawire project |
 | 3 | copy the Prusawire code, or build the shared engine now? | copy | the first week of work, and the Prusawire repository |
 | 4 | should the fold be animated? | no, not in this version | a new kind of motion in the viewer, with its own plan |
-| 5 | where is it published, and under whose name: `erikbuild` or `Positron3D`? | **answered by Erik on 2026-12-23: it is official Positron 3D documentation.** the page says so. the address is still to be named, so `REPO_URL` and `CANONICAL` stay empty | links, credits, whether the wiki points to it |
-| 6 | may this STEP be published in a public repository? it holds 3D models of the circuit boards, and the Positron README limits what may be done with the board designs | yes, as the Prusawire STEP was | whether the boards are drawn in detail, as outlines, or the STEP stays private |
+| 5 | where is it published, and under whose name: `erikbuild` or `Positron3D`? | **answered by Erik on 2026-12-23: it is official Positron 3D documentation.** the page says so. **the address, answered on 2026-12-24: GitHub Pages under `erikbuild`, for now** | links, credits, whether the wiki points to it |
+| 6 | may this STEP be published in a public repository? it holds 3D models of the circuit boards, and the Positron README limits what may be done with the board designs | yes, as the Prusawire STEP was. **the repository was made public with the STEP on Erik's word of 2026-12-24.** `CREDITS.md` names the exception the Positron repository makes for its PCBs | whether the boards are drawn in detail, as outlines, or the STEP stays private |
 | 7 | may the page use the Positron brand colours and logo? | name only, no logo | the look of the page |
 | 8 | the wording of every step | Claude drafts, Erik is the author | nothing until the chapters are written |
 

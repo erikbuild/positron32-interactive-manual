@@ -107,7 +107,23 @@ test('the page is the Positron\'s: its name, LDO\'s guides as the reference, and
   assert.doesNotMatch(outsideCredits, /Prusawire|2026\.R1|MK3|MK4|Einsy|RAMbo|NiteHawk|Stealthburner|Switchwire|\[a\]/);
   assert.match(notice, /not LDO.s documentation/);
   assert.match(notice, /Positron 3D.s interactive manual/);
+  // The two parts whose steps differ from LDO's guides on purpose are named as the exceptions.
+  assert.match(notice, /follow the guide\. .*exception.*Extruder V2.*Lip Spool Holder/);
   assert.match(await page.evaluate(`document.getElementById('panel-options').textContent`), /Positron V3\.2\.2/);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('the page links to its repository and its issues, and names its own address', async () => {
+  const page = await browser.open(site.url);
+  await page.waitFor(LOADED);
+
+  const links = await page.evaluate(`[...document.querySelectorAll('.about a')].map(a => a.href)`);
+  const canonical = await page.evaluate(`document.querySelector('link[rel="canonical"]')?.href ?? null`);
+
+  assert.ok(links.includes('https://github.com/erikbuild/positron32-interactive-manual'), `no link to the repository among ${links.join(', ')}`);
+  assert.ok(links.includes('https://github.com/erikbuild/positron32-interactive-manual/issues'), `no link to the issues among ${links.join(', ')}`);
+  assert.equal(canonical, 'https://erikbuild.github.io/positron32-interactive-manual/');
   assert.deepEqual(page.errors, []);
   await page.close();
 });

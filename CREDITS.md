@@ -11,7 +11,7 @@ the Positron V3.2 is designed by **the Positron Team and LDO**. it is the releas
 | the Positron wiki, https://wiki.positron3d.com, read on 2026-12-23 | the Z endstop, the changelog, terms | CC BY-SA 4.0, as the Positron repository states for documentation |
 | the printed part file names in [Positron3D/Positron](https://github.com/Positron3D/Positron) at commit [`75ac17a`](https://github.com/Positron3D/Positron/tree/75ac17a) | which printed parts are accent colour | CC BY-SA 4.0 |
 
-the STEP is kept unchanged in `source/` of this repository, under its own license.
+the STEP is kept unchanged in `source/` of this repository, under its own license. it holds 3D models of the printer's circuit boards. the Positron repository makes an exception to CC BY-SA 4.0 for its PCBs: manufacture and resale are limited to LDO Motors and authorised distributors. see the README of [Positron3D/Positron](https://github.com/Positron3D/Positron).
 
 ### what this project changed
 
@@ -48,4 +48,4 @@ the VORON and Iconic FAB logos are not used.
 
 ## LDO's guide is the reference
 
-where this page and LDO's assembly guide differ, follow the guide.
+where this page and LDO's assembly guide differ, follow the guide. two parts are the exception, because LDO's guides do not cover them: Extruder V2 and the Lip Spool Holder.

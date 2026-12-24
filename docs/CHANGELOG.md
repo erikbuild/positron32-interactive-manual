@@ -4,11 +4,13 @@
 
 ### added
 
+- site: published at https://erikbuild.github.io/positron32-interactive-manual/. the repository `erikbuild/positron32-interactive-manual` is public, and the page links to it and to its issues
 - display: a *Reduce motion* switch, ported from the Prusawire manual. with it on, each step opens assembled, the camera jumps to each step's view instead of turning and zooming to it, the front page does not loop and the finale does not turn the printer or drop confetti. Replay still plays a step's move. it starts at the system's reduce-motion setting, which turned all of this off before, and *Reset everything* keeps it
 - top bar: a Reduce motion button left of the light/dark button, a second place for the Display switch, ported from the Prusawire manual. speed lines, crossed out and orange while motion is reduced
 
 ### changed
 
+- page: the notice on the front page names the two parts where the manual and not LDO's guide is to be followed, because LDO's guides do not cover them: Extruder V2 and the Lip Spool Holder
 - manual: chapter 02 shows how the Lip Spool Holder is put together and put on the Z column, in steps worked out from the CAD and the Positron repository's files: the bearing onto the lip part, the keystone part, three flat head screws, then onto the column. the holder had come on as one piece. chapter 02 has 41 steps, the manual 245
 - manual: the tab under the Z drive outer housing is a printed support, and chapter 03 tells the builder to break it off before the inserts go in
 - manual: the Z endstop shim of chapter 02 is an optional step. the page says what the shim is for, when the builder can tell whether it is needed, and that fitting it later means taking the bed carriage block off again
