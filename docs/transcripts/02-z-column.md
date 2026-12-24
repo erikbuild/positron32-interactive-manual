@@ -288,9 +288,9 @@ nothing here was tried on printed parts. the fits are those of the CAD.
 
 ### the shim on the carriage of the rail
 
-`z_endstop_shim` is a plate about 0.5 mm thick, 30.9 x 33.6 mm, between the carriage of the rail and the bed carriage block (y -105.6 to -105.1). the four M3x12 SHCS of the block pass through four closed holes in it, and a flange runs back along the right side of the carriage (x -169.2 to -168.3), in line with the lever of the endstop on the extruder.
+`z_endstop_shim` is a plate 0.4 mm thick, 30.9 x 33.6 mm, between the carriage of the rail and the bed carriage block (y -105.57 to -105.17). the four M3x12 SHCS of the block pass through four closed holes in it, and a flange 1.2 mm wide runs 4.0 mm back along the right side of the carriage (x -169.5 to -168.3), in line with the lever of the endstop on the extruder.
 
-no guide has it. the wiki's [Mods](https://wiki.positron3d.com/en/Printers/Positron/Mods) page, read on 2026-12-23, says the endstop on the extruder is triggered by the carriage of the Z rail, and its page [Z-Endstop Upgrade](https://wiki.positron3d.com/en/Printers/Positron/Mods/Z-Endstop) mounts and wires that endstop. neither names a shim. the rest of the wiki was not searched. the repository's `Experimental Release Printed Parts/Z Column/Z_Endstop_Shim - 1x - Accent - V1.0`, an STL file without a README, is 813 mm³ and 4.8 mm deep. the CAD body is 485 mm³ and 4.4 mm deep: another version of the part.
+no guide has it. the wiki's [Mods](https://wiki.positron3d.com/en/Printers/Positron/Mods) page, read on 2026-12-23, says the endstop on the extruder is triggered by the carriage of the Z rail, and its page [Z-Endstop Upgrade](https://wiki.positron3d.com/en/Printers/Positron/Mods/Z-Endstop) mounts and wires that endstop. neither names a shim. the rest of the wiki was not searched. the repository's `Experimental Release Printed Parts/Z Column/Z_Endstop_Shim - 1x - Accent - V1.0`, an STL file without a README, is 813 mm³ and 4.8 mm deep. the CAD body is 485 mm³ and 4.4 mm deep: another version of the part. laid over each other on 2026-12-24, the two have the same outline, the same four 3.0 mm holes and the same flange. the STL's plate is 0.8 mm thick, twice the CAD's, and its flange is tapered at both ends, where the CAD's is tapered at the bottom end (over 6 mm) and square at the top. the STL was committed on 2024-09-12 and has not changed since. the CAD export is of 2026-01-26.
 
 what it is for, from Erik for the Positron team on 2026-12-24: the shim is an optional part, for a printer whose Z endstop does not touch the side of the Z carriage.
 
@@ -329,7 +329,7 @@ what the page does: the shim is drawn where the CAD has it, in the steps of guid
 - **the column screw of the Lip Spool Holder.** the README does not name the M3x16 SHCS. the guide's M3x12 SHCS would reach 3.4 mm into the insert. which one belongs to V3.2.2?
 - **the height of the Lip Spool Holder.** the CAD draws it 0.25 mm into the end of the extrusion
 - **colour of the Lip Spool Holder.** its file names carry no colour. both parts are drawn as primary, for want of a source. the README's CAD view has them in two colours and does not name them. the Z top stopper it replaces is accent
-- **which shim.** the CAD's `z_endstop_shim` is not the body of the repository's STL file (see above), and nothing describes either. the page names no file to print
+- **which shim.** the CAD's `z_endstop_shim` (plate 0.4 mm) is not the body of the repository's STL file (plate 0.8 mm, see above), and nothing describes either. the page names no file to print. open with the owner: `todo.md`
 - **`M3x16 SHCS`.** the CAD lists it beside `z_endstop_shim`. by position it is the screw of the top stopper's place, not a part of the shim
 - **ball plunger.** the CAD draws the arm with ball, spring and plug, which the repository calls the default from batch 3 on. the guide offers the ball plunger arm as the updated version
 
