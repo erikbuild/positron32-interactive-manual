@@ -77,15 +77,16 @@ module.exports = {
 
     // The top of the column. The CAD has no Z top stopper. It has the Lip Spool Holder of the Positron
     // repository's printer mods, whose keystone part caps the extrusion in the stopper's place and holds
-    // the stopper's insert. Its lip part, the bearing in it and the three screws that join the two parts
-    // hang on the keystone part and come onto the column with it.
+    // the stopper's insert. Its lip part takes the bearing. The two parts are joined on the bench by three
+    // screws and come onto the column together. No guide has these steps. They are worked out from the CAD.
     const [capSolid, cradleSolid] = holder('=>', 2).sort(frontToBack);
     const cap = add('zcol-cap', 'Lip spool holder keystone', capSolid, 'primary');
     const insertSolid = col('M3x4x5 Heat Set Insert Brass', 1)[0];
     const insert = add('zcol-insert', 'M3x4x5 heat set insert', insertSolid, 'insert', {parent: hostOf(insertSolid, [[cap, capSolid]])});
     const capScrew = add('zcol-cap-screw', 'M3x16 SHCS', col('M3x16 SHCS', 1), 'bolt', {parent: cap});
-    const cradle = add('zcol-cradle', 'Lip spool holder lip', cradleSolid, 'primary', {parent: cap});
-    const holderBearing = add('zcol-holder-bearing', '608 bearing', holder('5972K501_Ball Bearing', 13), 'bearing', {parent: cap});
+    const cradle = add('zcol-cradle', 'Lip spool holder lip', cradleSolid, 'primary');
+    const spoolHolder = [cap, cradle];
+    const holderBearing = add('zcol-holder-bearing', '608 bearing', holder('5972K501_Ball Bearing', 13), 'bearing', {parent: cradle});
     // A screw of the holder is two solids, a head and a shank. The shank comes first: it gives the axis.
     const holderScrewSolids = holder('M3x10 FHCS', 6).sort((a, b) => I[b].bbox[1][1] - I[b].bbox[0][1] - (I[a].bbox[1][1] - I[a].bbox[0][1]));
     const shanks = holderScrewSolids.slice(0, 3).sort(leftToRight);
@@ -108,7 +109,7 @@ module.exports = {
     const withRetainer = [...withCarriage, retainer];
     const withArm = [...withRetainer, arm];
     const withSlider = [...withArm, slider];
-    const withCap = [...withSlider, cap];
+    const withCap = [...withSlider, ...spoolHolder];
     const withPlate = [...withCap, plate];
     const column = [...withPlate, ...extruder];
     assemblies.zColumn = column;
@@ -136,12 +137,14 @@ module.exports = {
         id: 'zcol-prep-insert', section: 'Preparation for the Printed Part', title: 'Heat set insert', guideSection: 1, guideSteps: [2],
         bench: [cap], view: {az: 120, el: 30},
         movers: move(insert, [0, 14, 0]),
-        text: ['Press an M3x4x5 heat set insert into the back of the printed part that caps the Z column.'],
-        notes: [{
-          kind: 'tip', title: 'Differs from the guide',
-          text: 'LDO\'s guide presses this insert into the Z top stopper. The CAD has no Z top stopper. It has a printer mod of the Positron repository in its place, the Lip Spool Holder. The keystone part of that holder takes the insert, recessed in its back face.',
-          link: LIP_SPOOL_HOLDER
-        }]
+        text: [
+          'Press an M3x4x5 heat set insert into the back of the keystone part of the Lip Spool Holder, the printed part that caps the Z column.',
+          'Press it in until it sits below the surface.'
+        ],
+        notes: [
+          {kind: 'tip', title: 'Lip Spool Holder in place of the stopper', text: 'LDO\'s guide presses this insert into the Z top stopper. In the V3.2.2 the Lip Spool Holder of the Positron repository takes the stopper\'s place. It carries spools that have an inner lip. The steps that put it together and onto the column are worked out from the CAD and from the files in the repository, and are in no guide: the guide steps named under them are those of the Z top stopper.', link: LIP_SPOOL_HOLDER},
+          {kind: 'check', title: 'Below the surface', text: 'A bearing will turn in front of this hole, so the insert must not stand out. In the CAD it ends 3.4 mm below the back face of the part.'}
+        ]
       },
       {
         id: 'zcol-plate-screws', ...JOINT_PLATE, title: 'Idler screws',
@@ -366,22 +369,50 @@ module.exports = {
         notes: [{kind: 'tip', title: 'Spring at full length', text: 'The CAD draws the spring at its full length of 50 mm, so that it reaches into the pivot. On the printer it is pressed together between the pivot and the block.'}]
       },
       {
+        id: 'zcol-holder-bearing', ...STOPPER, title: '608 bearing',
+        bench: [cradle], view: {az: -50, el: 30},
+        movers: move(holderBearing, [0, -30, 0]),
+        text: ['Lay the lip part of the Lip Spool Holder on its flat back.', 'Slide a 608 bearing onto the hub in the middle of the part.'],
+        notes: [
+          {kind: 'tip', title: 'Not in the kit', text: 'The 608 bearing does not come with the kit. It is 22 mm across and 7 mm wide, with an 8 mm bore.', link: LIP_SPOOL_HOLDER},
+          {kind: 'warn', title: 'Before the two parts are joined', text: 'The hub runs through the bearing from one printed part to the other. Once the parts are joined, the bearing cannot go in.'}
+        ]
+      },
+      {
+        id: 'zcol-holder-join', ...STOPPER, title: 'Keystone part',
+        bench: [cradle], view: {az: -30, el: 25},
+        movers: carried(move(cap, [0, -45, 0])),
+        text: ['Set the keystone part on the lip part, its back to the bearing.', 'Line up its three countersunk holes with the three holes of the lip part.'],
+        notes: [{kind: 'check', title: 'Insert first', text: 'The heat set insert has to be in the keystone part by now. The bearing and the lip part cover its hole.'}]
+      },
+      {
+        id: 'zcol-holder-screws', ...STOPPER, title: 'Flat head screws',
+        bench: spoolHolder, view: {az: -60, el: -10},
+        movers: auto(holderScrews, 0, 0.15),
+        text: ['Fasten the two parts with three M3x10 FHCS, through the countersunk holes of the keystone part into the lip part.'],
+        notes: [
+          {kind: 'warn', title: 'Before the holder goes on the column', text: 'On the column the heads of these screws lie behind the extrusion, where no tool reaches them. They have to sit down in their countersinks: in the CAD 0.25 mm are left between the heads and the extrusion.'},
+          {kind: 'check', title: 'Bearing turns freely', text: 'The outer ring of the bearing has to turn when the screws are tight. In the CAD it touches neither printed part, with 0.5 mm of room to the keystone part and 0.9 mm to the lip part.'},
+          {kind: 'tip', title: 'Straight into the printed part', text: 'The lip part takes neither inserts nor nuts, so the screws hold in the print itself. In the CAD its holes are 3 mm wide, as wide as the screws, and closed at the end. The CAD has M3x10 screws. The README of the holder allows 6 to 10 mm, and longer ones would meet the end of the holes.', link: LIP_SPOOL_HOLDER}
+        ]
+      },
+      {
         id: 'zcol-cap', ...STOPPER, title: 'Lip spool holder',
-        bench: withSlider, view: {az: 30, el: 25},
-        movers: [...carried(move(cap, [0, 0, 45])), ...move([cradle, holderBearing, ...holderScrews], [0, 0, 0], 0, 0)],
-        text: ['Set the Lip Spool Holder on the top end of the extrusion: its keystone part caps the extrusion, behind and over the end of the rail.'],
-        notes: [{
-          kind: 'tip', title: 'Differs from the guide',
-          text: 'The CAD has the Lip Spool Holder where LDO\'s guide has the Z top stopper. It is a printer mod documented in the Positron repository: two printed parts, an M3 heat set insert, three M3 flat head screws and a 608 bearing, which does not come with the kit. The repository gives no assembly steps for it, so the page shows it coming on as one piece.',
-          link: LIP_SPOOL_HOLDER
-        }]
+        bench: withSlider, view: {az: 145, el: 25},
+        movers: carried(move(spoolHolder, [0, 0, 45], 0, 0)),
+        text: [
+          'Hold the holder over the top end of the extrusion, its bearing to the back.',
+          'Lower it until the keystone part rests on the end of the extrusion, its plate behind the extrusion and its front edge over the end of the rail.',
+          'If the sliding idler block stands out of the slot, the holder presses it down against the spring on its way.'
+        ],
+        notes: [{kind: 'tip', title: 'Against the spring', text: 'By the CAD, the spring at its full length of 50 mm holds the sliding idler block 5 mm out of the slot, where the holder has to sit. The page draws the block at its final height from the start.'}]
       },
       {
         id: 'zcol-cap-screw', ...STOPPER, title: 'Holder screw',
         bench: withCap, view: {az: -120, el: 30},
         movers: auto([capScrew]),
         text: ['Fasten the holder with an M3x16 SHCS through the last hole of the rail, into the heat set insert.'],
-        notes: [{kind: 'tip', title: 'Longer than in the guide', text: 'LDO\'s guide fastens the Z top stopper with an M3x12 SHCS. The CAD has an M3x16 SHCS here.'}]
+        notes: [{kind: 'tip', title: 'Longer than in the guide', text: 'LDO\'s guide fastens the Z top stopper with an M3x12 SHCS. The CAD has an M3x16 SHCS here. It ends 0.4 mm in front of the bearing: a longer screw would touch it.'}]
       },
       {
         id: 'zcol-joint-nuts', ...JOINT, title: 'Nuts for the joint plate',

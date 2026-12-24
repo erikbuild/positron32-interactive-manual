@@ -25,12 +25,12 @@
       why, the reason it is left out says "support". transcript 03 and the findings follow
 - [x] the shim: `zcol-shim` is worded as an optional step, with when it is needed and how to
       tell. `zcol-extruder-screws` gets the check. transcript 02 and the findings follow
-- [ ] the spool holder: the subagent measures the holder in the CAD and against the
+- [x] the spool holder: the subagent measures the holder in the CAD and against the
       repository's files, deduces the order and each part's way, and writes it up in
       transcript 02: what is deduced, from what, and how sure
-- [ ] it replaces `zcol-cap` in `tools/chapters/02-z-column.cjs` with the steps that build
+- [x] it replaces `zcol-cap` in `tools/chapters/02-z-column.cjs` with the steps that build
       the holder and put it on the column, and reads every snapshot of the changed steps
-- [ ] `npm run build && npm test`: everything passes
-- [ ] Claude reviews the snapshots and the text, records the second exception in `SPEC.md`,
+- [x] `npm run build && npm test`: everything passes
+- [x] Claude reviews the snapshots and the text, records the second exception in `SPEC.md`,
       `AGENTS.md` and `docs/writing-a-chapter.md`, brings the counts and the changelog in
       line, and commits

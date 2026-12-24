@@ -23,7 +23,7 @@ VORON Trident R2 interactive manual by Mairis Skuja (Iconic FAB), GPL-3.0.
 |---|---|
 | `source/` is in Git LFS, and `.lfsconfig` makes git write a pointer file there on every checkout that writes it. the STEP is a Fusion export of the Positron CAD (398 MB) that only the CAD's owner can produce, and the chapters are pinned to it | run `git lfs pull --exclude=""` before `npm run step` on a clone: a pointer file is not a STEP. a new export replaces the file in the same commit as the chapter picks it needs |
 | a chapter pins itself to the CAD by product-tree names and instance counts | a re-export with renamed or re-nested components stops the build on purpose. fix the chapter's picks. never loosen a count to get a green build |
-| LDO's guides are the reference for the build, and they state no license | a step never says more than the guide step and the CAD support, except in chapter 01, whose steps for Extruder V2 are deduced from the CAD by the owner's decision. no sentence and no picture of LDO's goes into git: step text is written in our own words, and the fetched guide text stays in `build/guide/`. differences go in `docs/transcripts/` under "CAD vs guide" |
+| LDO's guides are the reference for the build, and they state no license | a step never says more than the guide step and the CAD support, except for Extruder V2 in chapter 01 and the Lip Spool Holder in chapter 02, whose steps are deduced from the CAD by the owner's decision. no sentence and no picture of LDO's goes into git: step text is written in our own words, and the fetched guide text stays in `build/guide/`. differences go in `docs/transcripts/` under "CAD vs guide" |
 | LDO's guide pages carry no version and no date | `tools/guides.cjs` holds the step counts as read on 2026-12-23. a changed guide shows only when the pages are fetched again |
 | `build/hardware.json` numbers its simplified meshes by the bodies of `build/assembly.json` | after `npm run step`, run `npm run build` or `npm run build:hardware` before `npm run build:data`. with a stale `hardware.json` the model gets wrong meshes and nothing complains |
 | a chapter may not depend on the order in which the CAD lists its instances | `tests/chapters.test.cjs` reorders the whole list three ways and compares what every chapter draws. choose among same-named solids by geometry (`at`, `inside`, `meshVolume`, a sort by position), never by list position |
@@ -41,6 +41,14 @@ apply the two-search test: **if a future reader could find it with two greps, le
 what belongs here is the decision, the constraint that forced it, the alternative rejected, and
 the measurement nobody will repeat.
 
+- 2026-12-24 - the Lip Spool Holder is part of V3.2.2, and chapter 02 shows how it is put
+  together: the second exception to "a step never says more than LDO's guide", with steps
+  deduced from the CAD by an Opus 5.6 subagent at xhigh effort. what forces the order: the
+  insert's hole is covered by the bearing and the lip part, the hub runs through the bearing
+  from one printed part to the other, and the heads of the three screws end 0.25 mm from the
+  back of the extrusion, so the holder is finished before it goes on the column. it goes on
+  from above, where it presses the sliding idler block down against its spring. the manual
+  stands at 245 steps. owner's call.
 - 2026-12-24 - the tab under the Z drive outer housing is a printed support that the builder
   breaks off, and the Z endstop shim is an optional part, for a printer whose Z endstop does
   not touch the side of the Z carriage. both come from the owner, for the Positron team: no

@@ -133,7 +133,7 @@ seven pictures. three are not tied and show the column from its left side: with 
 
 two pictures: the stopper at the end of the extrusion, behind the end of the rail (not tied), and a socket head screw above the last hole of the rail.
 
-hardware: M3x12 SHCS x1. page steps `zcol-cap` and `zcol-cap-screw`, which put on what the CAD has in the stopper's place (see "CAD vs guide").
+hardware: M3x12 SHCS x1. page steps `zcol-holder-bearing`, `zcol-holder-join`, `zcol-holder-screws`, `zcol-cap` and `zcol-cap-screw`, which put together and put on what the CAD has in the stopper's place. the guide has none of the first three (see "CAD vs guide").
 
 ### step 11, "Install the Left Z Joint Plate"
 
@@ -184,25 +184,107 @@ the three files of `Experimental Release Printed Parts/Alternative Idler Latch b
 
 ### the top of the column
 
-the CAD has no Z top stopper. where the guide has it, the CAD has a `Lip Spool Holder:1` of 21 solids. no guide has it. the Positron repository has it among its printer mods, in `Printer Mods/Spool Holders/Lip Spool Holder`, read on 2026-12-23 at `75ac17a`: a README, a STEP file and two STL files.
+the CAD has no Z top stopper. where the guide has it, the CAD has a `Lip Spool Holder:1` of 21 solids. no guide has it. by Erik's decision for the Positron team on 2026-12-24 it is part of V3.2.2, and the page shows how it is put together. nobody has written that down, so order, directions and text are deduced from the CAD, as in chapter 01. for every statement this section says what it rests on.
 
-the README says, in short: a spool holder that takes the place of the keystone of the Z column, for spools with an inner lip. it needs an M3 heat set insert, three M3 flat head screws 6 to 10 mm long and a 608 bearing, which does not come with the kit. it prints in two parts. it does not say how the parts go together or onto the column.
+| mark | meaning |
+|---|---|
+| **CAD** | measured in the CAD |
+| **README** | the README of the holder, and the files beside it |
+| **choice** | the CAD allows more than one way, and this one was chosen here |
+
+the README is in the Positron repository among the printer mods, in `Printer Mods/Spool Holders/Lip Spool Holder`, read on 2026-12-23 and 2026-12-24 at `75ac17a`, CC BY-SA 4.0. beside it are a STEP file and two STL files. it says, in short: a spool holder that takes the place of the keystone of the Z column, for spools with an inner lip. it needs an M3 heat set insert, three M3 flat head screws 6 to 10 mm long and a 608 bearing, which does not come with the kit. it prints in two parts, flat and without supports. it does not say how the parts go together or onto the column. it has two pictures: a CAD view of the two printed parts joined, without bearing and screws, the three countersinks to the front, and a photo of a printer with a spool on the holder, behind the column.
+
+**how it was measured.** the solids of the Z column were taken from the STEP with their exact surfaces. diameters, positions and gaps come from these surfaces. for the ways they were meshed to 0.01 mm, each moving part was stepped along its way in steps of 0.25 mm, and the volume it shares with every part already there was summed on a grid of 0.1 mm. the scripts and their output are in `build/ch02lip/`, which is not in git.
+
+#### the parts
 
 | CAD | repository file | what it is |
 |---|---|---|
-| `=>[0:1:1:118]`, the front one of two bodies of that name: 5,800 mm³, 30.0 x 21.0 x 36.0 mm, y -100.7 to -79.7 | `Keystone - Lip Spool Holder -v11`, 5,808 mm³, the same size. the repository's `Motion/Z_Top_Stopper - 1x - Accent - HS - V1.0` is 3,080 mm³ and 11.7 x 18.0 x 30.0 mm | an arched cap on the top end of the extrusion, behind and over the end of the rail, with a plate about 3 mm thick hanging down the back of the extrusion |
-| `=>[0:1:1:118]`, the back one: 4,737 mm³, 30.0 x 10.0 x 36.0 mm, y -79.7 to -69.7 | `Lip - Lip Spool Holder - v11`, 4,732 mm³, the same size | a housing on the back of the keystone part, with a hub in the middle |
-| `M3x4x5 Heat Set Insert Brass`, 5.0 mm across and 4.0 mm long, y -87.1 to -83.1 at z 381.3 | an M3 heat set insert | inside the keystone part, above the end of the extrusion. the hole around it is 4.5 mm wide from the back face of the part to 9 mm deep and 3.5 mm wide from there to the front: the insert goes in from the back, and ends 3.4 mm below that face |
-| `M3x16 SHCS`, head to the front | not named | through the last hole of the rail (z 381.3) into that insert. it ends level with the back face of the keystone part |
-| `5972K501_Ball Bearing`, 13 solids, 22 mm across and 7 mm wide | a 608 bearing | on the hub, inside the lip part |
-| `M3x10 FHCS` x3, two solids each (a head and a shank) | three M3 flat head screws, 6 to 10 mm | through the plate of the keystone part into the lip part, heads to the front: the heads lie between the keystone part and the back of the extrusion |
+| `=>[0:1:1:118]`, the front one of two bodies of that name: 5,808 mm³, 30.0 x 21.0 x 36.0 mm, y -100.7 to -79.7 | `Keystone - Lip Spool Holder -v11`, 5,808 mm³, the same size. the repository's `Motion/Z_Top_Stopper - 1x - Accent - HS - V1.0` is 3,080 mm³ and 11.7 x 18.0 x 30.0 mm | the keystone part: a block on the top end of the extrusion, arched above, whose front edge reaches over the end of the rail, with a plate 3.0 mm thick hanging down behind the extrusion |
+| `=>[0:1:1:118]`, the back one: 4,733 mm³, 30.0 x 10.0 x 36.0 mm, y -79.7 to -69.7 | `Lip - Lip Spool Holder - v11`, 4,732 mm³, the same size | the lip part: a flat back wall 2 mm thick, on it a hub in the middle and a trough around the lower side of the hub. it is open to the front and at the top |
+| `M3x4x5 Heat Set Insert Brass`, 5.0 mm across and 4.0 mm long, y -87.1 to -83.1 at z 381.3 | an M3 heat set insert | inside the block of the keystone part |
+| `M3x16 SHCS`, head to the front | not named | through the last hole of the rail (z 381.3) into that insert |
+| `5972K501_Ball Bearing`, 13 solids, 22.0 mm across, 7.0 mm wide, bore 8.0 mm | a 608 bearing | on the hub, between the two printed parts |
+| `M3x10 FHCS` x3, two solids each (a head and a shank) | three M3 flat head screws, 6 to 10 mm | through the plate of the keystone part into the lip part, heads to the front |
 
-what the page does, after SPEC decision 4 (a CAD part no guide installs is drawn in the step that installs the part it replaces):
+the bodies of the repository's STEP file have the volumes and the holes of the CAD's.
 
-- the whole holder is drawn in the steps of guide step 10. in `zcol-prep-insert` the keystone part alone takes the stopper's insert. in `zcol-cap` the holder comes onto the column as one piece: the keystone part moves, and the lip part, the bearing and the three screws hang on it (`parent: zcol-cap`) and travel with it. in `zcol-cap-screw` the `M3x16 SHCS` fastens it
+#### how it holds together
+
+all of it **CAD**, where nothing else is said.
+
+| question | answer |
+|---|---|
+| what holds the bearing | the hub, 8.0 mm across like the bore, runs through it from the back wall of the lip part to the keystone part. the bearing is caught between the two parts, in a space 8.4 mm deep for its 7.0 mm: 0.5 mm are free toward the keystone part and 0.9 mm toward the lip part. no shoulder or washer clamps its inner ring |
+| what turns | the outer ring. the trough under it is 24.6 mm wide, so 1.3 mm are free around the ring, and in both parts a recess 23 mm wide and 0.2 mm deep lies opposite its faces. at the top the ring lies open between the two parts. README: the holder is for spools with an inner lip |
+| the three FHCS: the keystone part | holes 3.0 mm wide with a countersink from 6.0 mm, 1.5 mm deep. the heads stand 0.2 mm out of the plate |
+| the three FHCS: the lip part | holes 3.0 mm wide and 8.0 mm deep, closed at the end. an M3x10 reaches 6.8 mm into them and ends 1.2 mm above the bottom, an M3x6 reaches 2.8 mm. an M3x12 would be 0.8 mm too long, which fits the README's 6 to 10 mm. the upper screw runs through the middle of the hub |
+| what the FHCS hold in | the print itself. the README has one insert, the keystone part's, and the holes are closed, so no nut can be behind them. the CAD draws hole and thread equally wide: whether the thread cuts in depends on the print. for comparison, the holes in which the two M3x10 SHCS of the Z belt retainer block cut their thread are 2.9 mm wide |
+| the hole of the insert | 4.7 mm wide from the back face of the keystone part to 9.0 mm deep, then 3.5 mm to the front. the insert ends 3.4 mm below the back face. the screw from the front draws it toward the narrower hole |
+| the M3x16 SHCS | ends level with the back face of the keystone part, 0.4 mm from the bearing. a longer one would touch it. the guide's M3x12 would reach 3.4 mm into the 4 mm of the insert |
+| the heads of the FHCS on the column | 0.25 mm from the back face of the extrusion. the plate itself is 0.44 mm from it |
+| height | the holder is drawn 0.25 mm too low: its block shares 39 mm³ with the end of the extrusion, and its hole for the column screw is at z 381.05, 0.25 mm under the screw, the insert and the hole of the rail. raised by 0.25 mm it rests on the extrusion, shares nothing with anything there, and the holes are in line. the page draws it where the CAD has it |
+
+#### the steps
+
+`zcol-prep-insert` cites guide step 1.2, the others cite 2.10, the stage of the build at which the guide puts on the stopper.
+
+| step | what goes where | rests on |
+|---|---|---|
+| `zcol-prep-insert` | the insert goes into the keystone part from the back. from the front the hole is too narrow | CAD, README for the insert |
+| | it has to sit below the surface, because the bearing turns in front of the hole | CAD |
+| `zcol-holder-bearing` | the bearing goes onto the hub of the lip part from the front, the only side the hub is open to | CAD |
+| | the lip part lies on its flat back | choice, see below |
+| | how firmly the bearing sits on the hub is not said on the page: both are drawn 8.0 mm | not determined |
+| `zcol-holder-join` | the keystone part goes onto the lip part from the front. the flat faces of the two meet, and the end of the hub meets the keystone part | CAD |
+| `zcol-holder-screws` | the three FHCS go in from the front | CAD, README |
+| | the outer ring has to turn freely afterwards | CAD: nothing touches it |
+| `zcol-cap` | the holder goes onto the column from above, the plate behind the extrusion | CAD. from above and not from behind: choice, see below |
+| | it presses the sliding idler block down against its spring | CAD: with the spring at 50 mm on top of the pivot the block sits 15.3 mm higher than drawn, and its key in the slot stands 5.3 mm out of the end of the extrusion, in the place of the holder's block. in place, the holder leaves the block 10 mm of travel. that the pivot stays where it is follows from the tension arm, which rests on the tension stop |
+| `zcol-cap-screw` | the M3x16 SHCS goes through the last hole of the rail into the insert | CAD. the guide fastens the stopper through the same hole |
+
+**what forces the order.** CAD, all of it.
+
+- **the insert before the bearing and the lip part.** its hole opens in the back face, 5 to 10 mm from the axis of the bearing. the bearing covers it, and behind the bearing the closed back wall of the lip part. with both on, the insert would have to pass through 35 mm³ of the bearing and 23 mm³ of the wall
+- **the bearing before the two printed parts are joined.** the hub runs through its bore and touches the keystone part. from above, through the open top, the bearing meets the hub (206 mm³)
+- **the bearing and the keystone part before the screws**, which pass through one part into the other
+- **the screws before the column.** their heads are 0.25 mm from the back face of the extrusion. no tool gets there
+- **the spring and the sliding idler block before the holder.** the block of the holder covers the end of the slot they go in through
+- **the holder before the M3x16 SHCS**, which ends in its insert
+
+nothing after the holder depends on it: the nuts of the left joint plate come in from the bottom end of the slot. so the holder keeps the place of the stopper in the guide's order.
+
+#### the way of every part
+
+the parts already there are those of the step before.
+
+| step | way | shares on the way | why |
+|---|---|---|---|
+| insert | from the back, 14 mm | 7.1 mm³ with the keystone part, all of it in place | the insert is 5.0 mm wide, the hole 4.7 mm: it is pressed in hot. drawn on the axis of its hole it would share 5.7 mm³ |
+| bearing | from the front, 30 mm | nothing | the bore and the hub are both 8.0 mm |
+| keystone part with the insert | from the front, 45 mm | nothing | |
+| three FHCS | from the front, 40 mm | 0.01 mm³ with the lip part | thread and hole are both 3.0 mm. the head of the upper screw passes 1.3 mm under the block of the keystone part, and 4.3 mm are left between its axis and the block: room for a hex key or a slim driver |
+| holder | from above, 45 mm | 38.9 mm³ with the extrusion, in place only | the holder is drawn 0.25 mm too low (see above). raised by that it shares nothing |
+| M3x16 SHCS | from the front, 40 mm | 2.2 mm³ with the insert | thread |
+
+ways that do not work: the insert from the front (32 mm³ of the keystone part), the holder from the front (the plate and the lip part cut through rail, extrusion and sliding idler block). the FHCS with the holder on the column cut through the extrusion.
+
+#### choices
+
+- **the lip part lies on its back, and the keystone part comes onto it.** the CAD allows the other way round as well: only the motion of one against the other counts. lying on its flat back wall, the lip part holds the bearing without a hand, whatever the fit on the hub is, and everything that follows comes from the same side: bearing, keystone part, screws
+- **from above.** from behind the way is free too, once the holder is raised by the 0.25 mm. but the key of the sliding idler block then stands in its way and has to be held down. from above the holder pushes it down itself, and its plate slides along the back of the extrusion
+- **when the holder is built.** right before it goes on. it could be built at any time after the insert is in
+
+#### what the page does
+
+- the keystone part and the lip part are two roots, because the lip part is worked on alone. the bearing hangs on the lip part (`parent: zcol-cradle`), the insert and all screws on the keystone part (`parent: zcol-cap`). `spoolHolder` in the chapter holds the two roots, and `assemblies.zColumn` carries them on
 - the parts are named "Lip spool holder keystone", "Lip spool holder lip" and, after the README, "608 bearing"
-- `zcol-cap` has one note: the CAD has the holder where the guide has the Z top stopper, it is a mod documented in the repository without assembly steps, so the page shows it coming on as one piece, with a link to the README. `zcol-prep-insert` and `zcol-cap-screw` each note their own difference: the part that takes the insert, and an M3x16 SHCS where the guide has an M3x12 SHCS
-- the page gives no instruction on how to put the holder together. one fact of the CAD bears on it and stays here, not on the page: the heads of the three M3x10 FHCS lie between the keystone part and the back face of the extrusion, so they cannot be reached once the holder is on the column
+- the first note of `zcol-prep-insert`, the first step of the chapter, says that the holder stands in the stopper's place, that its steps are worked out from the CAD and the files of the repository and are in no guide, and links to the README. `zcol-holder-bearing` says that the bearing does not come with the kit. `zcol-cap-screw` notes the M3x16 SHCS where the guide has an M3x12 SHCS
+- the page draws every part in the place it has on the printer. so the lip part stands upright where the text lays it on its back
+- the sliding idler block is drawn at its final height before the holder comes. `zcol-cap` says so
+- the mesh of the keystone part lacks one face: the converter gives the cone of the upper countersink no triangles. in the steps before the screws are in, that hole shows without its cone
+
+nothing here was tried on printed parts. the fits are those of the CAD.
 
 ### the shim on the carriage of the rail
 
@@ -241,8 +323,12 @@ what the page does: the shim is drawn where the CAD has it, in the steps of guid
 
 ### open questions
 
-- **how the Lip Spool Holder is put together.** the README does not say, and the page does not either: it shows the holder coming on in one piece
-- **colour of the Lip Spool Holder.** its file names carry no colour. both parts are drawn as primary, for want of a source. the Z top stopper it replaces is accent
+- **the order of the Lip Spool Holder.** is it meant to go together as the page has it: insert, bearing on the hub, keystone part, three screws, and then from above onto the column?
+- **the bearing on its hub.** the CAD draws both 8.0 mm. is it to be a press fit or loose, and how far does the bearing go onto the hub? between the two parts it has 1.4 mm of play along the hub
+- **the holes for the three FHCS in the lip part.** 3.0 mm wide, as wide as the screws. are the screws meant to cut their thread there?
+- **the column screw of the Lip Spool Holder.** the README does not name the M3x16 SHCS. the guide's M3x12 SHCS would reach 3.4 mm into the insert. which one belongs to V3.2.2?
+- **the height of the Lip Spool Holder.** the CAD draws it 0.25 mm into the end of the extrusion
+- **colour of the Lip Spool Holder.** its file names carry no colour. both parts are drawn as primary, for want of a source. the README's CAD view has them in two colours and does not name them. the Z top stopper it replaces is accent
 - **which shim.** the CAD's `z_endstop_shim` is not the body of the repository's STL file (see above), and nothing describes either. the page names no file to print
 - **`M3x16 SHCS`.** the CAD lists it beside `z_endstop_shim`. by position it is the screw of the top stopper's place, not a part of the shim
 - **ball plunger.** the CAD draws the arm with ball, spring and plug, which the repository calls the default from batch 3 on. the guide offers the ball plunger arm as the updated version
@@ -285,4 +371,4 @@ of `Extruder BETA v1.1:1` it takes the 2 `M4x10 BHCS` and the 2 `M4 Nut`.
 
 the column stands at the back of the printer: the extrusion at x -199.7 to -169.7, y -93.1 to -83.1, z 128.3 to 378.3. the chapter builds it on the bench in that place.
 
-it has seven roots, because the guide works on each alone before they come together: the extrusion (with the rail), the bed carriage block, the Z belt retainer block, the tension arm, the sliding idler block, the keystone part of the Lip Spool Holder and the left joint plate. `assemblies.zColumn` holds them in that order, followed by the three roots of the extruder.
+it has eight roots, because each is worked on alone before they come together: the extrusion (with the rail), the bed carriage block, the Z belt retainer block, the tension arm, the sliding idler block, the keystone part and the lip part of the Lip Spool Holder, and the left joint plate. `assemblies.zColumn` holds them in that order, followed by the three roots of the extruder.

@@ -39,12 +39,12 @@ where a chapter reaches into another chapter's group:
 
 ## what is drawn
 
-5,062 of the 5,070 placed bodies, as 447 parts in 242 steps.
+5,062 of the 5,070 placed bodies, as 447 parts in 245 steps.
 
 | chapter | LDO guide | steps | parts | placed bodies |
 |---|---|---|---|---|
 | 01 extruder | 1 | 22 | 27 | 38 |
-| 02 Z column | 2 | 38 | 74 | 109 |
+| 02 Z column | 2 | 41 | 74 | 109 |
 | 03 Z drive | 3 | 18 | 28 | 67 |
 | 04 bed V holder | 4 | 4 | 11 | 11 |
 | 05 touch panel | 5 | 10 | 15 | 3,358 |
@@ -53,13 +53,13 @@ where a chapter reaches into another chapter's group:
 | 08 base plate | 8 | 79 | 189 | 661 |
 | 09 final assembly | 9 | 48 | 72 | 776 |
 | 10 folding | 10 | 11 | 0 | 0 |
-| all | | 242 | 447 | 5,062 |
+| all | | 245 | 447 | 5,062 |
 
 - chapter 10, Folding, installs nothing and adds no part. its 11 steps move nothing: each points at parts of earlier chapters, where they sit on the deployed printer. the page does not show the fold
 - hardware meshes and bought-in assemblies (circuit boards, motors, fans, the hotend, the linear rails, the bowden coupler, the endstop) are simplified at build time, within 0.05 mm of the CAD: 1,604 meshes in the last build. a body the simplifier would empty, such as a marking without thickness on a circuit board, keeps its CAD mesh. the printed parts, the machined plates and blocks and the extrusion keep full detail
 - a bought-in assembly that the CAD models down to the component is one part: the Z motor is 21 bodies, the MF148ZZ bearing of the Z drive 18, the 608 bearing of the Lip Spool Holder 13, the hotend 11
 - chapters 01 to 07 build sub-assemblies on the bench, each drawn in the place it has on the printer. chapters 08 and 09 carry them on
-- 43 of the 242 steps move nothing. 11 are the steps of chapter 10. 8 are the "Assembly Complete" steps of chapters 01 to 08. the other 24 are checks, work that adds no part (tightening, greasing, tensioning) and steps for things the CAD does not have: they point at the parts involved
+- 43 of the 245 steps move nothing. 11 are the steps of chapter 10. 8 are the "Assembly Complete" steps of chapters 01 to 08. the other 24 are checks, work that adds no part (tightening, greasing, tensioning) and steps for things the CAD does not have: they point at the parts involved
 
 ## bodies without a name
 
