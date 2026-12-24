@@ -41,6 +41,10 @@ apply the two-search test: **if a future reader could find it with two greps, le
 what belongs here is the decision, the constraint that forced it, the alternative rejected, and
 the measurement nobody will repeat.
 
+- 2026-12-24 - the guidler of Extruder V2 goes in after the bottom plate, from the back, turned
+  open about 30 degrees: the order chapter 01 already had. the owner was shown both orders in
+  pictures and chose it. rejected: before the bottom plate, from below, which the CAD also
+  allows and which needs only 4 degrees. nobody has tried either on printed parts.
 - 2026-12-24 - the Lip Spool Holder is part of V3.2.2, and chapter 02 shows how it is put
   together: the second exception to "a step never says more than LDO's guide", with steps
   deduced from the CAD by an Opus 5.6 subagent at xhigh effort. what forces the order: the

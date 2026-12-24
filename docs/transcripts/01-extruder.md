@@ -126,7 +126,7 @@ with everything but the tension screw in place it swings freely from 48° to 2°
 
 **two orders are possible.** the guidler can go in from the back after the bottom plate, or from below before it. in both it has to be turned open: from below, the wide teeth of the idler gear catch on a fin of the main body and on the bearing. the relief for these teeth in the main body (z 182.1 to 187.5) is only as high as the teeth, which suits a level way in. the views draw the guidler out to the back, level with the main body. they do not show whether the bottom plate is on.
 
-chosen: from the back, after the bottom plate. the bottom plate is then screwed to the main body before the guidler comes, so fewer loose parts have to be held. the filament path can be checked with the shaft in both bearings. it is also the order of both guides to the first extruder. **choice.**
+chosen: from the back, after the bottom plate. the bottom plate is then screwed to the main body before the guidler comes, so fewer loose parts have to be held. the filament path can be checked with the shaft in both bearings. it is also the order of both guides to the first extruder. **choice.** the owner was shown both orders in pictures and chose this one on 2026-12-24.
 
 the page moves parts along straight lines and cannot turn them. it draws the guidler closed, straight from the back, and says so in a note.
 
@@ -221,7 +221,7 @@ the extruder sits on the right side of the Z column: x from -171 to -115, y from
 
 for the Positron team.
 
-1. **the order.** is the guidler meant to go in after the bottom plate, turned open, as the page has it, or before it? the CAD allows both
+1. **the order.** answered by the owner on 2026-12-24: the guidler goes in after the bottom plate, turned open, as the page has it. the CAD allows both orders
 2. **the main body and the tension screw.** the CAD draws a thumbscrew in the main body for the M3x35 screw. which pair belongs to V3.2.2?
 3. **the length of the tension screw.** the wiki's page on V2 has an M3x30 socket head bolt, the README an M3x35 SHCS or BHCS. in the CAD the shoulder for the washer is 22.1 mm from the back of the guidler, so with a 1 mm washer an M3x30 leaves 6.9 mm for the spring and an M3x35 leaves 11.9 mm when their ends are level with that face. the spring is 11.3 mm long by its name and 13.0 mm in the CAD
 4. **the tension.** how far is the screw to be turned in? no source on V2 says it. the page says only where the CAD's screw ends
