@@ -70,6 +70,42 @@ const filesOn = (repository, branch) => git(['ls-tree', '-r', '--name-only', bra
 const commitsOn = (repository, branch) => Number(git(['rev-list', '--count', branch], repository));
 // Whether the site repository has the branch the site is served from.
 const hasSiteBranch = site => git(['branch', '--list', 'gh-pages'], site) !== '';
+// The entries at the root of a branch: mode, type and object by name.
+const rootOf = (repository, branch) => Object.fromEntries(git(['ls-tree', '-z', branch], repository).split('\0').filter(Boolean).map(entry => entry.split('\t').reverse()));
+
+const REAL_GIT = execFileSync('bash', ['-c', 'command -v git'], {encoding: 'utf8'}).trim();
+// An environment whose git runs the bash lines `before` just ahead of the first command for which the bash
+// test `when` holds, and is git in everything else. For what cannot be staged with repositories alone:
+// another publish landing in the middle of this one, and a command of git that fails.
+function gitWith(dir, when, before) {
+  const bin = path.join(dir, 'bin');
+  write(bin, {git: `#!/usr/bin/env bash
+if ${when} && [ ! -e "${dir}/happened" ]; then
+  touch "${dir}/happened"
+  ${before}
+fi
+exec "${REAL_GIT}" "$@"
+`});
+  fs.chmodSync(path.join(bin, 'git'), 0o755);
+  return {...HERMETIC_ENV, PATH: `${bin}:${process.env.PATH}`};
+}
+// The bash test for a git command line that holds every one of the words.
+const commandWith = (...words) => words.map(word => `[[ " $* " == *" ${word} "* ]]`).join(' && ');
+const FAILS = `echo 'fatal: a staged failure' >&2; exit 128`;
+
+// Puts a commit on gh-pages of the site repository that holds the given files, and gitlinks by name.
+function siteBranch(site, files, gitlinks = {}) {
+  const env = {...HERMETIC_ENV, GIT_INDEX_FILE: path.join(site, 'staged-index')};
+  for (const [name, content] of Object.entries(files)) {
+    const blob = execFileSync('git', ['hash-object', '-w', '--stdin'], {cwd: site, env, input: content, encoding: 'utf8'}).trim();
+    git(['update-index', '--add', '--cacheinfo', `100644,${blob},${name}`], site, env);
+  }
+  for (const [name, commit] of Object.entries(gitlinks)) git(['update-index', '--add', '--cacheinfo', `160000,${commit},${name}`], site, env);
+  const commit = git(['commit-tree', git(['write-tree'], site, env), '-m', 'chore: a site made by hand'], site);
+  git(['update-ref', 'refs/heads/gh-pages', commit], site);
+  fs.rmSync(env.GIT_INDEX_FILE);
+  return commit;
+}
 
 test('the publish puts dist/ in its folder on gh-pages of the site repository, as a single commit with Jekyll turned off', t => {
   const {site, work} = repositories(t);
@@ -145,30 +181,95 @@ test('a second publish replaces the folder and gh-pages stays one commit', t => 
 });
 
 test('the publish is refused when gh-pages changed after it was read, and what the other publish put there stays', t => {
+  for (const first of [true, false]) {
+    const {dir, site, work} = repositories(t);
+    write(work, SITE);
+    if (!first) assert.equal(publish(work, [site, FOLDER]).status, 0);
+    // Another publish that lands while this one is being made.
+    const other = git(['commit-tree', 'main^{tree}', '-m', 'chore: publish prusawire-r1'], site);
+    const env = gitWith(dir, commandWith('push'), `"${REAL_GIT}" --git-dir="${site}" update-ref refs/heads/gh-pages ${other}`);
+
+    const {status, out} = publish(work, [site, FOLDER], env);
+
+    assert.equal(status, 1, out);
+    assert.match(out, /nothing was published/);
+    assert.equal(git(['rev-parse', 'gh-pages'], site), other, first ? 'on a first publish' : 'on a later publish');
+  }
+});
+
+test('the publish keeps everything at the root of the site branch that is not a file, whatever its name', t => {
+  const {site, work} = repositories(t);
+  write(work, SITE);
+  siteBranch(site, {
+    'index.html': 'a root page of before\n', 'prusawire-r1/index.html': 'one manual\n', 'café/index.html': 'another, named by hand\n',
+    'With Space/index.html': 'and one more\n', 'positron-32/gone.html': 'this manual, as it was\n'
+  }, {vendor: '1234567890123456789012345678901234567890'});
+  const {'index.html': rootPage, 'positron-32': thisManual, ...others} = rootOf(site, 'gh-pages');
+
+  const {status, out} = publish(work, [site, FOLDER]);
+
+  assert.equal(status, 0, out);
+  const {'.nojekyll': marker, CNAME, 'index.html': page, 'positron-32': published, ...kept} = rootOf(site, 'gh-pages');
+  assert.deepEqual(kept, others);
+  assert.deepEqual(Object.keys(kept).sort(), ['With Space', 'café', 'prusawire-r1', 'vendor']);
+  assert.deepEqual(filesOn(site, 'gh-pages:positron-32'), ['index.html', 'model-0123456789.bin']);
+  assert.equal(commitsOn(site, 'gh-pages'), 1);
+});
+
+test('the publish stops when it cannot list what the site branch holds, and the branch stays as it was', t => {
   const {dir, site, work} = repositories(t);
   write(work, SITE);
-  assert.equal(publish(work, [site, FOLDER]).status, 0);
-  // Another publish that lands while this one is being made: a git that moves the branch just before the
-  // first push it is asked for, and is git in everything else.
-  const other = git(['commit-tree', 'main^{tree}', '-m', 'chore: publish prusawire-r1'], site);
-  const realGit = execFileSync('bash', ['-c', 'command -v git'], {encoding: 'utf8'}).trim();
-  const bin = path.join(dir, 'bin');
-  write(bin, {git: `#!/usr/bin/env bash
-for arg in "$@"; do
-  if [ "$arg" = push ] && [ ! -e "${dir}/pushed" ]; then
-    touch "${dir}/pushed"
-    "${realGit}" --git-dir="${site}" update-ref refs/heads/gh-pages ${other}
-  fi
-done
-exec "${realGit}" "$@"
-`});
-  fs.chmodSync(path.join(bin, 'git'), 0o755);
+  const before = siteBranch(site, {'index.html': 'a root page\n', 'prusawire-r1/index.html': 'the other manual\n'});
 
-  const {status, out} = publish(work, [site, FOLDER], {...HERMETIC_ENV, PATH: `${bin}:${process.env.PATH}`});
+  const {status, out} = publish(work, [site, FOLDER], gitWith(dir, commandWith('ls-tree', before), FAILS));
 
-  assert.equal(status, 1, out);
-  assert.match(out, /nothing was published/);
-  assert.equal(git(['rev-parse', 'gh-pages'], site), other);
+  assert.notEqual(status, 0, out);
+  assert.doesNotMatch(out, /published/);
+  assert.equal(git(['rev-parse', 'gh-pages'], site), before);
+});
+
+test('the publish stops when it cannot ask the site repository for its branch, and does not blame another publish', t => {
+  const {dir, site, work} = repositories(t);
+  write(work, SITE);
+  const before = siteBranch(site, {'index.html': 'a root page\n', 'prusawire-r1/index.html': 'the other manual\n'});
+
+  const {status, out} = publish(work, [site, FOLDER], gitWith(dir, commandWith('ls-remote'), FAILS));
+
+  assert.notEqual(status, 0, out);
+  assert.doesNotMatch(out, /published|refused/);
+  assert.equal(git(['rev-parse', 'gh-pages'], site), before);
+});
+
+test('a .nojekyll file in site/ of the site repository is no obstacle', t => {
+  const {site, work} = repositories(t, {...ROOT, 'site/.nojekyll': ''});
+  write(work, SITE);
+
+  const {status, out} = publish(work, [site, FOLDER]);
+
+  assert.equal(status, 0, out);
+  assert.deepEqual(filesOn(site, 'gh-pages'), [...ROOT_FILES, 'positron-32/index.html', 'positron-32/model-0123456789.bin']);
+  assert.equal(git(['fsck', '--strict', '--no-dangling'], site), '');
+});
+
+test('the first publish works beside a branch whose name ends in gh-pages', t => {
+  const {site, siteWork, work} = repositories(t);
+  write(work, SITE);
+  git(['push', '--quiet', 'origin', 'main:refs/heads/backup/gh-pages'], siteWork);
+
+  const {status, out} = publish(work, [site, FOLDER]);
+
+  assert.equal(status, 0, out);
+  assert.deepEqual(filesOn(site, 'gh-pages'), [...ROOT_FILES, 'positron-32/index.html', 'positron-32/model-0123456789.bin']);
+});
+
+test('the publish takes every file of dist/, also one that an ignore rule names', t => {
+  const {site, work} = repositories(t);
+  write(work, {...SITE, 'dist/.gitignore': 'model-*\n'});
+
+  const {status, out} = publish(work, [site, FOLDER]);
+
+  assert.equal(status, 0, out);
+  assert.deepEqual(filesOn(site, 'gh-pages:positron-32'), ['.gitignore', 'index.html', 'model-0123456789.bin']);
 });
 
 test('the publish leaves the manual\'s repository as it was: its branch, index, working tree, references and objects', t => {
@@ -237,7 +338,10 @@ test('the publish refuses without a site repository and a plain folder name, and
 });
 
 test('the publish refuses a site repository whose main has no site/ folder, or has a folder in it, and pushes nothing', t => {
-  for (const [root, message] of [[{'README.md': 'the manuals\n'}, /has no site\/ folder/], [{...ROOT, 'site/assets/logo.svg': '<svg/>\n'}, /site\/ holds a folder/]]) {
+  for (const [root, message] of [
+    [{'README.md': 'the manuals\n'}, /has no site\/ folder/], [{'README.md': 'the manuals\n', site: 'a file\n'}, /has no site\/ folder/],
+    [{...ROOT, 'site/assets/logo.svg': '<svg/>\n'}, /site\/ holds a folder/]
+  ]) {
     const {site, work} = repositories(t, root);
     write(work, SITE);
 
@@ -247,6 +351,28 @@ test('the publish refuses a site repository whose main has no site/ folder, or h
     assert.match(out, message);
     assert.equal(hasSiteBranch(site), false);
   }
+});
+
+test('the publish refuses a file in site/ that has the name of a folder of the site, and pushes nothing', t => {
+  for (const name of [FOLDER, 'prusawire-r1']) {
+    const {site, work} = repositories(t, {...ROOT, [`site/${name}`]: 'a file\n'});
+    write(work, SITE);
+    const before = siteBranch(site, {'index.html': 'a root page\n', 'prusawire-r1/index.html': 'the other manual\n'});
+
+    const {status, out} = publish(work, [site, FOLDER]);
+
+    assert.equal(status, 1, out);
+    assert.match(out, new RegExp(`${name} is a file in site/ and a folder of the site`));
+    assert.equal(git(['rev-parse', 'gh-pages'], site), before);
+  }
+});
+
+test('the deploy script publishes into the folder the page names as its address', () => {
+  const root = path.join(__dirname, '..');
+  const [, folder] = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).scripts.deploy.match(/scripts\/publish-pages\.sh \S+ (\S+)$/);
+  const address = fs.readFileSync(path.join(root, 'tools/build-page.cjs'), 'utf8').match(/^const CANONICAL = '([^']+)';$/m)[1];
+
+  assert.equal(new URL(address).pathname, `/${folder}/`);
 });
 
 test('the publish works from a folder inside the repository', t => {

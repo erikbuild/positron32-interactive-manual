@@ -20,6 +20,7 @@
 
 ### fixed
 
+- build: a publish stops when it cannot read what the site repository holds. a listing of the site branch that failed had passed for an empty one, and the publish would have gone through without the other manuals' folders. found in review, before a second manual was there to lose. the publish also keeps a folder with any name, asks for the branch by its full name, and refuses a file in `site/` that has the name of a folder of the site
 - repository: the pre-commit hook measures a staged file's size in the index, where its other checks read it, ported from the Prusawire manual. a file stored in Git LFS no longer draws the large-file warning, and a file staged large and shrunk in the working tree afterwards still does
 
 ## 2026-12-23

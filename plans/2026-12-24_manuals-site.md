@@ -68,6 +68,37 @@ repository of the Positron3D organisation that holds both built sites.
 | the page at the first address is `src/moved.html`, pushed once by hand | it never changes after that. a script for one push is not worth its tests | a second push, should the address change again, repeats the commands recorded below |
 | the site repository has no tests | it holds one static page and a `CNAME`. the publish tests here cover how its `site/` reaches the site | a broken link on the root page is found by eye. to be said to Erik |
 
+## the review
+
+a reviewer with a fresh context read the publish script and its tests after the first publish
+and tried it against scratch repositories. fixed, each with a test seen failing first:
+
+| finding | what the script does now |
+|---|---|
+| a listing of the site branch that failed passed for an empty one: the publish went through without the other manuals' folders and said "published". reached only with a git made to fail | every answer of git is kept before it is used, so a command that fails stops the publish |
+| a failed question for the branch passed for "no branch yet", and the refused push then blamed another publish. the branch was asked for by the end of its name, so a branch `backup/gh-pages` counted | the branch is asked for by its full name, and a failure stops the publish |
+| a folder at the root of the site with a name git quotes (`café`), or a gitlink there, stopped every publish | the root is put together from git's own listing, entry by entry: everything that is not a file stays, whatever its name |
+| `site` as a file on `main` ended in git's own error | the publish refuses with its own message |
+| a file in `site/` with the name of a folder of the site was dropped without a word | the publish refuses and names it |
+| a `.nojekyll` in `site/` would have been listed twice | the marker is added only when `site/` has none |
+| no test for: the lease on a first publish, more than one other folder, a file of `dist/` that an ignore rule names, the folder of `npm run deploy` against the page's address | tests for each. the last one keeps a port to another manual from publishing over this one's folder |
+
+each of 11 breakages of these guards fails a test. left as they are, all minor:
+
+- `dist/` is not published byte for byte under a `core.autocrlf` of the user or a
+  `.gitattributes` in `dist/`. a git repository inside `dist/` is published as a link without
+  its files, a symbolic link as a link, and an empty folder not at all. none of this occurs
+  with the two files of today's `dist/`
+- `GIT_DIR`, `GIT_WORK_TREE` and `GIT_OBJECT_DIRECTORY` of the caller are inherited
+- with `status.showUntrackedFiles=no` an untracked file does not stop the publish, and a
+  `git status` that fails reads as a clean tree. both are older than this change
+- a relative path to the site repository is read from the root of this repository
+- a pre-push hook of the user's own runs for the publish's push
+- if `main` of the site repository changes and another manual publishes inside one publish, the
+  root is the older one until the next publish
+- nothing tests that the scratch folder is removed, nor the forwarding page's refresh for a
+  browser without scripts
+
 ## what could go wrong
 
 | risk | handling |
