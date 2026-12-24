@@ -42,7 +42,24 @@ publish in a plan have nothing to record here.
 - [x] the switch: `src/app.js` and `src/page.html`, the tests seen passing: six of six
 - [x] the switch: README display line, `docs/CHANGELOG.md`, `npm run build` (the model file is
       unchanged, `model-a44528f1e1.bin`), `npm test` 164 of 164, commit
-- [ ] the button: its two tests first, seen failing for the missing button
-- [ ] the button: `src/app.js` and `src/page.html`, the tests seen passing
-- [ ] the button: README display line, `docs/CHANGELOG.md`, `npm run build`, `npm test`, a look
-      at the top bar in a screenshot, commit
+- [x] the button: its two tests first, seen failing for the missing button: no button, and the
+      loop still moving
+- [x] the button: `src/app.js` and `src/page.html`, the tests seen passing: two of two, and the
+      switch's six
+- [x] the button: README display line, `docs/CHANGELOG.md`, `npm run build` (the model file is
+      unchanged, `model-a44528f1e1.bin`), `npm test` 166 of 166, a look at the top bar in a
+      screenshot, commit. the top bar keeps one row on a 1400 px desktop, light and dark
+
+## the phone top bar
+
+measured in headless Chrome on the built page, with the button and with it hidden:
+
+| page width | top bar with the button | without it |
+|---|---|---|
+| 360 and 375 px | 96 px, two rows | 96 px, two rows |
+| 390 and 412 px | 96 px, two rows: the light/dark button alone on the second | 56 px, one row |
+| 430 px | 56 px, one row | 56 px, one row |
+
+so on phones 390 to 412 px wide the button costs a second row of 40 px. nothing is covered.
+the Prusawire page has two rows at 390 px with or without the button, so the question did not
+come up there. left as ported: whether to win the row back is the owner's call.

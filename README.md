@@ -98,7 +98,7 @@ LDO's guides are not in the repository: they state no license. `npm run guide` f
 - **exploded view:** pull the whole printer apart along its assembly paths with the spacing slider
 - **parts:** click any part to see its name and jump to the step that installs it. isolate or recolour it. *Configure* lists the parts and hardware
 - **navigation:** drag to orbit, scroll to zoom, right-drag or the hand tool (H) to move the drawing
-- **display:** linework styles, filled or outline parts, filament colours, line colour, light and dark mode. *Reduce motion* opens each step assembled and holds the camera and the front page still. it starts at the system's reduce-motion setting
+- **display:** linework styles, filled or outline parts, filament colours, line colour, light and dark mode. *Reduce motion*, in Display and as the speed-lines button left of the light/dark button, opens each step assembled and holds the camera and the front page still. it starts at the system's reduce-motion setting
 - **export:** save the current view as SVG, PNG or PDF (A3 hidden-line drawing)
 - **deep links:** every step has its own address, for example `#spool-caps`
 
