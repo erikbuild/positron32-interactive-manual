@@ -34,6 +34,8 @@ not asked for: `93546a7` (the parts list counts a reused tool or supply once) an
 (the pre-commit hook measures a staged file's size in the index). the commits that record a
 publish in a plan have nothing to record here.
 
+`f0e345c` was ported the same day on Erik's word: `plans/2026-12-24_lfs-size-warning.md`.
+
 ## steps
 
 - [x] the switch: its six tests and the browser helper's `media` option first, seen failing for

@@ -13,6 +13,10 @@
 - manual: the tab under the Z drive outer housing is a printed support, and chapter 03 tells the builder to break it off before the inserts go in
 - manual: the Z endstop shim of chapter 02 is an optional step. the page says what the shim is for, when the builder can tell whether it is needed, and that fitting it later means taking the bed carriage block off again
 
+### fixed
+
+- repository: the pre-commit hook measures a staged file's size in the index, where its other checks read it, ported from the Prusawire manual. a file stored in Git LFS no longer draws the large-file warning, and a file staged large and shrunk in the working tree afterwards still does
+
 ## 2026-12-23
 
 ### added
