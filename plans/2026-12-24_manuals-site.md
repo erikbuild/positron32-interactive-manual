@@ -111,22 +111,47 @@ each of 11 breakages of these guards fails a test. left as they are, all minor:
 
 ## steps
 
-- [ ] Erik: the CNAME record `manuals` to `positron3d.github.io`, DNS only
-- [ ] create `Positron3D/manuals`: `README.md`, `site/index.html`, `site/CNAME`
-- [ ] here, tests first in `tests/publish-pages.test.cjs`, against scratch repositories, seen
-      failing: the site lands in its folder, another manual's folder stays byte for byte, the
-      root files come from `main:site/`, the branch stays one commit, a second publish drops
-      files that are gone, and a branch that moved since the fetch refuses the push. the
-      guards of today stay: the clean tree, `dist/index.html`, the untouched working tree
-- [ ] `scripts/publish-pages.sh`, `npm run deploy`, `README.md`
-- [ ] here, test first: the page names `https://manuals.positron3d.com/positron-32/` as its
-      address. then `CANONICAL`
-- [ ] `npm run build`, `npm test`, commit, `npm run deploy`
-- [ ] Pages on for `Positron3D/manuals`. check the live folder against `dist/` and in headless
-      Chrome. then the custom domain, and HTTPS once the certificate is there
-- [ ] the forwarding page, test first in headless Chrome: an old address with a step lands on
-      the new address with the same step. push it to this repository's `gh-pages`
-- [ ] the Prusawire repository: the same script change and tests, `CANONICAL`, deploy to
-      `/prusawire-r1/`, the forwarding page
-- [ ] records: both READMEs, both `AGENTS.md`, both changelogs, the homepage of both source
-      repositories, and `SPEC.md` decision 13 here
+- [x] Erik: the CNAME record `manuals` to `positron3d.github.io`, DNS only
+- [x] create `Positron3D/manuals`: `README.md`, `site/index.html`, `site/CNAME`. its `main` is
+      at `92e07d2`. a checkout is at `/Users/erik/Code/Positron3D-manuals` on Erik's Mac
+- [x] here, tests first in `tests/publish-pages.test.cjs`, against scratch repositories, seen
+      failing: 11 of 13 failed against the script as it was, the two guards it already had
+      passed. each of 9 breakages of the changed script fails a test
+- [x] `scripts/publish-pages.sh`, `npm run deploy`, `README.md`
+- [x] here, test first: the page names `https://manuals.positron3d.com/positron-32/` as its
+      address, seen failing on the first address. then `CANONICAL`
+- [x] `npm run build`, `npm test` 182 of 182, commits `d674d47` and `b7e531e`, `npm run deploy`
+- [x] the review, above: fixed test-first, `npm test` 190 of 190, commit `655e184`, and a second
+      `npm run deploy` with the fixed script, onto a branch that already held the folder. the
+      site branch is one commit, `f0d61d7`, "publish positron-32 built from 655e184"
+- [x] Pages for `Positron3D/manuals`: GitHub turned it on when the branch arrived and took the
+      custom domain from `CNAME`. the certificate was approved within a quarter of an hour, and
+      HTTPS is enforced. the live folder is byte-identical to `dist/` (`index.html` 472,388
+      bytes, `model-a44528f1e1.bin` 8,086,680 bytes). in headless Chrome it loads and draws the
+      model, shows 245 steps and opens `#zcol-holder-screws`, no page errors. the root page is
+      byte-identical to `site/index.html`. `http:`, the address without its last slash and
+      `positron3d.github.io/manuals/positron-32/` all answer 301 to the address
+- [x] the forwarding page, test first in headless Chrome: seen failing for the missing page, and
+      again with the step left out. pushed to this repository's `gh-pages` as its only commit,
+      `b465f36`, with the commands below. in headless Chrome
+      `https://erikbuild.github.io/positron32-interactive-manual/#zcol-cap` lands on
+      `https://manuals.positron3d.com/positron-32/#zcol-cap` and shows that step
+- [x] records here: README, `AGENTS.md`, changelog, `SPEC.md` decision 13, and the homepage of
+      `erikbuild/positron32-interactive-manual`
+- [ ] the Prusawire repository, once Erik is happy with the Positron: the same script and
+      tests, `CANONICAL`, a `deploy` script that names `prusawire-r1`, a line on the root page
+      and a row in the site repository's README, the forwarding page, its records
+
+## the forwarding page's push
+
+run once, in this repository, from a clean `main`. zsh reads `$commit:r` as "without its
+extension", so the name is in braces:
+
+```sh
+export GIT_INDEX_FILE="$(mktemp -u)"
+git update-index --add --cacheinfo "100644,$(git rev-parse HEAD:src/moved.html),index.html"
+git update-index --add --cacheinfo "100644,$(git hash-object -w --stdin </dev/null),.nojekyll"
+commit=$(git commit-tree "$(git write-tree)" -m "chore: forward the first address to manuals.positron3d.com")
+rm -f "$GIT_INDEX_FILE"; unset GIT_INDEX_FILE
+git push --force origin "${commit}:refs/heads/gh-pages"
+```
