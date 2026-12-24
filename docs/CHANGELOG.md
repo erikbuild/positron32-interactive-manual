@@ -2,6 +2,10 @@
 
 ## 2026-12-24
 
+### added
+
+- display: a *Reduce motion* switch, ported from the Prusawire manual. with it on, each step opens assembled, the camera jumps to each step's view instead of turning and zooming to it, the front page does not loop and the finale does not turn the printer or drop confetti. Replay still plays a step's move. it starts at the system's reduce-motion setting, which turned all of this off before, and *Reset everything* keeps it
+
 ### changed
 
 - manual: chapter 02 shows how the Lip Spool Holder is put together and put on the Z column, in steps worked out from the CAD and the Positron repository's files: the bearing onto the lip part, the keystone part, three flat head screws, then onto the column. the holder had come on as one piece. chapter 02 has 41 steps, the manual 245
