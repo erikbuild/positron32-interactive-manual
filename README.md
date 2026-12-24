@@ -8,7 +8,7 @@ it is a copy of the [Prusawire interactive manual](https://github.com/erikbuild/
 
 | what | where |
 |---|---|
-| this interactive manual | https://erikbuild.github.io/positron32-interactive-manual/ |
+| this interactive manual | https://manuals.positron3d.com/positron-32/ |
 | LDO's assembly guides | https://ldomotion.com/guides |
 | Positron (printer, CAD, printed parts) | https://github.com/Positron3D/Positron |
 | Positron wiki | https://wiki.positron3d.com |
@@ -35,7 +35,7 @@ needs Node (`.node-version` pins 24.22.2, as the Prusawire project does. this ma
 | `npm run build:all` | `step`, then `build` |
 | `npm run serve` | serves `dist/` at http://localhost:8766/ |
 | `npm test` | every test: the tools, the chapters against the CAD, the built model, the whole manual against the guides, and a walk through every step in headless Chrome. needs `npm run build` first |
-| `npm run deploy` | `npm test`, then publishes `dist/` to GitHub Pages as the only commit of the `gh-pages` branch. needs a remote, and refuses uncommitted changes |
+| `npm run deploy` | `npm test`, then publishes `dist/` into the `positron-32` folder of the site repository, [Positron3D/manuals](https://github.com/Positron3D/manuals), whose `gh-pages` branch GitHub Pages serves. the other folders of that branch stay, its root is `site/` of that repository's `main`, and the branch stays one commit. refuses uncommitted changes |
 | `make test` | the same suite through the Makefile |
 | `node tools/snap.cjs <step id, number, section or chapter>` | renders steps to PNG without a browser, for checking |
 | `make preflight` | the repository's audits: gitignore coverage, sensitive files and secrets in git, `.env.example`, npm and Python dependency pins |

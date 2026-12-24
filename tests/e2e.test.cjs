@@ -123,7 +123,7 @@ test('the page links to its repository and its issues, and names its own address
 
   assert.ok(links.includes('https://github.com/erikbuild/positron32-interactive-manual'), `no link to the repository among ${links.join(', ')}`);
   assert.ok(links.includes('https://github.com/erikbuild/positron32-interactive-manual/issues'), `no link to the issues among ${links.join(', ')}`);
-  assert.equal(canonical, 'https://erikbuild.github.io/positron32-interactive-manual/');
+  assert.equal(canonical, 'https://manuals.positron3d.com/positron-32/');
   assert.deepEqual(page.errors, []);
   await page.close();
 });

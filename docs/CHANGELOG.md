@@ -10,6 +10,7 @@
 
 ### changed
 
+- site: the manual lives at https://manuals.positron3d.com/positron-32/, a folder of the site of Positron 3D's interactive manuals. `npm run deploy` publishes into that folder of the site repository, [Positron3D/manuals](https://github.com/Positron3D/manuals), leaves the other manuals' folders as they are, takes the root of the site from `site/` of that repository's `main`, and keeps its `gh-pages` branch at one commit. a publish is refused when that branch changed while it was being made
 - front page: with *Reduce motion* on it shows the printer assembled, the loop's first frame, where it showed the exploded view at 70% spacing. turning it on while the loop plays jumps to that picture, also when the system setting turns it on, and turning it off starts the loop from it. a view or a spacing the viewer has set is left alone. ported from the Prusawire manual
 - page: the notice on the front page names the two parts where the manual and not LDO's guide is to be followed, because LDO's guides do not cover them: Extruder V2 and the Lip Spool Holder
 - manual: chapter 02 shows how the Lip Spool Holder is put together and put on the Z column, in steps worked out from the CAD and the Positron repository's files: the bearing onto the lip part, the keystone part, three flat head screws, then onto the column. the holder had come on as one piece. chapter 02 has 41 steps, the manual 245

@@ -41,6 +41,14 @@ apply the two-search test: **if a future reader could find it with two greps, le
 what belongs here is the decision, the constraint that forced it, the alternative rejected, and
 the measurement nobody will repeat.
 
+- 2026-12-24 - the manual lives at https://manuals.positron3d.com/positron-32/, a folder of the
+  site repository `Positron3D/manuals`, where the Prusawire manual is to follow as
+  `/prusawire-r1`. GitHub Pages serves one custom domain from one repository, so both built
+  sites are published into one. rejected: a path under `positron.positron3d.com`, and Cloudflare
+  rules, whose Host header and DNS overrides are Enterprise-only. the site branch stays one
+  commit, the manuals push their own folder from the machine that built them, and the root
+  page's source is `site/` of that repository's `main`. the first address forwards. owner's
+  call, the same day as the first publish below.
 - 2026-12-24 - the site is published at https://erikbuild.github.io/positron32-interactive-manual/
   from the public repository `erikbuild/positron32-interactive-manual`, "for now" in the owner's
   words. rejected: the `Positron3D` organisation, of which the owner is a member. a transfer

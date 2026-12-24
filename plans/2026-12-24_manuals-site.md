@@ -8,7 +8,7 @@ repository of the Positron3D organisation that holds both built sites.
 | Positron V3.2 | https://manuals.positron3d.com/positron-32/ | https://erikbuild.github.io/positron32-interactive-manual/ |
 | Prusawire 2026.R1 | https://manuals.positron3d.com/prusawire-r1/ | https://erikbuild.github.io/prusawire-interactive-manual/ |
 
-**not started. waits for Erik's go, his answers below, and one DNS record only he can add.**
+**Erik, 2026-12-24: "Go, and yes" to the name, "CNAME is done", and "let's start with just the positron and we'll add in Prusawire after once I'm happy with it".** the steps for the Prusawire repository wait for his word.
 
 ## what was found, 2026-12-24
 
@@ -47,15 +47,26 @@ repository of the Positron3D organisation that holds both built sites.
 | the old addresses forward | the Prusawire address has been public since 2026-12-18, and a viewer has written in about it. without a forward the old pages go stale or dead | Claude's call |
 | the publish script is changed here first and ported to the Prusawire repository | commits are approved here. `AGENTS.md`: a fix made in one manual is ported to the other | carried over |
 
-## open for Erik
+## answered by Erik
 
-| # | question | what Claude assumed |
+| # | question | answer |
 |---|---|---|
 | 1 | is `Positron3D/manuals` the name? | yes |
-| 2 | do the two source repositories stay under `erikbuild`? | yes: only the built sites move |
-| 3 | who commits in the Prusawire repository, where "only Erik commits" holds? | Claude prepares the change, Erik commits |
-| 4 | what does the root page show? | the name, one line, and a link to each manual. no logo |
-| 5 | the DNS record | Erik adds it in Cloudflare. Claude has no access there |
+| 2 | do the two source repositories stay under `erikbuild`? | not objected to: they stay |
+| 3 | who commits in the Prusawire repository, where "only Erik commits" holds? | open: the Prusawire follows once he is happy with the Positron |
+| 4 | what does the root page show? | not objected to: the name, one line, and a link to each manual. no logo |
+| 5 | the DNS record | done by Erik. it resolved at Cloudflare's own servers and at 1.1.1.1 and 8.8.8.8 before the publish |
+
+## rulings made while building
+
+| ruling | why | what it costs if wrong |
+|---|---|---|
+| the commit is made in a scratch repository, not in the manual's own | the other manuals' files would land in this repository's objects otherwise. a test holds its references and its object count still | one fetch of the whole site branch per publish, about 10 MB per manual |
+| `site/` of the site repository holds files only, and the publish refuses a folder there | every folder at the root of the site can then be taken for a manual's and carried over. no list of manuals is needed | a root page that wants a folder of pictures needs the rule changed |
+| a folder is a plain lowercase name | the publish replaces everything under it | a folder with a capital or a dot is refused |
+| the published commit carries the identity the manual's repository is configured with | as before, when the commit was made in that repository | none seen |
+| the page at the first address is `src/moved.html`, pushed once by hand | it never changes after that. a script for one push is not worth its tests | a second push, should the address change again, repeats the commands recorded below |
+| the site repository has no tests | it holds one static page and a `CNAME`. the publish tests here cover how its `site/` reaches the site | a broken link on the root page is found by eye. to be said to Erik |
 
 ## what could go wrong
 
