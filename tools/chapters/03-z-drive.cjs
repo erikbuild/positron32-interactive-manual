@@ -17,11 +17,12 @@ module.exports = {
     leaveOut(supports, 'a support printed into a pocket of the Z drive main body: LDO\'s parts list has the printed support removed before assembly');
     const body = add('zdrv-body', 'Z drive main body', bodySolid, 'primary');
     // The outer housing is two solids: the housing, and a tab that stands under it, 0.2 mm clear of it.
-    // The tab runs through the place of a lug of the gearbox cover and of the motor and reaches below
-    // the printer's feet, as a support printed with the part does. It is not drawn.
+    // The tab is a support printed with the part, which the builder breaks off: it runs through the
+    // place of a lug of the gearbox cover and of the motor and reaches below the printer's feet. It is
+    // not drawn.
     const [shellSolid, tabSolid] = solids('Z Drive Outer Housing \\[3DP\\]', 2).sort(largestFirst);
     const housing = add('zdrv-housing', 'Z drive outer housing', shellSolid, 'primary');
-    leaveOut(tabSolid, 'a tab under the Z drive outer housing, 0.2 mm clear of it: it runs through the place of the motor\'s lug and reaches below the feet, as a printed-in support does');
+    leaveOut(tabSolid, 'the support printed under the Z drive outer housing, a tab 0.2 mm clear of it: removed before assembly');
     const bracket = add('zdrv-bracket', 'Z motor bracket', solids('Z Motor Bracket \\[3DP\\]', 1), 'accent');
     const roots = [housing, body, bracket];
     assemblies.zDrive = roots;
@@ -96,8 +97,11 @@ module.exports = {
         id: 'zdrv-prep-housing', ...PREPARATION, title: 'Inserts in the outer housing',
         bench: [housing], view: PULLEY_SIDE,
         movers: move(housingInserts, [14, 0, 0], 0, 0.15),
-        text: ['Press two M3x4x5 heat set inserts into the flat face of the Z drive outer housing: the face that will meet the main body.'],
-        notes: [{kind: 'tip', title: 'The tab under the housing', text: 'The CAD and LDO\'s pictures show a tab under the outer housing. In the CAD it is a solid of its own, 0.2 mm away from the housing, and it runs through the place of one lug of the gearbox cover and of the motor. It looks like a support printed with the part, and it is not drawn here. LDO\'s guide does not say to remove it.'}]
+        text: [
+          'Break the printed support off the Z drive outer housing: the tab with the flared foot that stands under it.',
+          'Press two M3x4x5 heat set inserts into the flat face of the housing: the face that will meet the main body.'
+        ],
+        notes: [{kind: 'warn', title: 'The tab is a support', text: 'The tab under the outer housing is printed with it as a support, and it has to come off. It stands where a lug of the gearbox cover and a lug of the motor go, and it reaches below the feet of the printer. LDO\'s pictures show the tab on the housing, and its guide does not say to remove it. The page does not draw it.'}]
       },
       {
         id: 'zdrv-prep-bracket', ...PREPARATION, title: 'Insert in the motor bracket',

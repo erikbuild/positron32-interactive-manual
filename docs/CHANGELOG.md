@@ -1,5 +1,12 @@
 # changelog
 
+## 2026-12-24
+
+### changed
+
+- manual: the tab under the Z drive outer housing is a printed support, and chapter 03 tells the builder to break it off before the inserts go in
+- manual: the Z endstop shim of chapter 02 is an optional step. the page says what the shim is for, when the builder can tell whether it is needed, and that fitting it later means taking the bed carriage block off again
+
 ## 2026-12-23
 
 ### added

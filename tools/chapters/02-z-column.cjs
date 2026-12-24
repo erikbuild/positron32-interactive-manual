@@ -91,7 +91,8 @@ module.exports = {
     const shanks = holderScrewSolids.slice(0, 3).sort(leftToRight);
     const headOf = shank => exactly(holderScrewSolids.slice(3).filter(i => Math.hypot(center(i)[0] - center(shank)[0], center(i)[2] - center(shank)[2]) < 1), 1, 'head of a screw of the lip spool holder')[0];
     const holderScrews = shanks.map((shank, k) => add(`zcol-holder-screw-${k + 1}`, 'M3x10 FHCS', [shank, headOf(shank)], 'bolt', {parent: cap}));
-    // No guide has the shim that lies between the carriage of the rail and the bed carriage block.
+    // No guide has the shim that lies between the carriage of the rail and the bed carriage block. It is
+    // an optional part, for a printer whose Z endstop does not touch the side of the carriage.
     const shim = add('zcol-shim', 'Z endstop shim', col('z_endstop_shim', 1), 'accent', {parent: rail});
 
     // The extruder of chapter 01 goes onto the right side of the column, with the two M4 screws and nuts
@@ -273,15 +274,21 @@ module.exports = {
         notes: [{kind: 'tip', title: 'Thumb screw', text: 'The page draws the M6x23 thumb screw in the final assembly, where it holds the Z column on the printer.'}]
       },
       {
-        id: 'zcol-shim', ...CARRIAGE, title: 'Z endstop shim',
+        id: 'zcol-shim', ...CARRIAGE, title: 'Z endstop shim (optional)',
         bench: [extrusion], view: FROM_FRONT_RIGHT,
         movers: move(shim, [0, -40, 0]),
-        text: ['The CAD has a Z endstop shim here: a thin plate on the carriage of the linear rail, under the bed carriage block, its flange along the right side of the carriage.'],
-        notes: [{
-          kind: 'tip', title: 'Not in LDO\'s guide',
-          text: 'The CAD has this thin printed plate between the carriage of the rail and the bed carriage block. LDO\'s guide does not have it. The four M3x12 SHCS of the block pass through it, and its flange stands in line with the lever of the endstop on the extruder. The Positron repository holds a Z endstop shim among its experimental printed parts, without a description.',
-          link: EXPERIMENTAL_PARTS
-        }]
+        text: [
+          'The Z endstop shim is optional. It is for a printer whose Z endstop does not touch the side of the carriage of the linear rail.',
+          'If you fit it, set it on the carriage of the rail, its flange along the right side of the carriage. The bed carriage block goes on over it.'
+        ],
+        notes: [
+          {kind: 'tip', title: 'How to tell', text: 'The Z endstop sits on the extruder, which goes onto the column at the end of this chapter. Only then can you see whether it touches the carriage. The four M3x12 SHCS of the bed carriage block pass through the shim, so fitting it later means taking the block off the carriage again.'},
+          {
+            kind: 'tip', title: 'Not in LDO\'s guide',
+            text: 'LDO\'s guide does not have this thin printed plate. The CAD draws it, with its flange in line with the lever of the endstop on the extruder, and the page draws it from here on. The Positron repository holds a Z endstop shim among its experimental printed parts, without a description.',
+            link: EXPERIMENTAL_PARTS
+          }
+        ]
       },
       {
         id: 'zcol-carriage', ...CARRIAGE, title: 'Bed carriage block',
@@ -413,7 +420,10 @@ module.exports = {
         bench: column, view: {az: -45, el: 15},
         movers: auto(extruderScrews, 0, 0.15),
         text: ['Fasten it with two M4x10 BHCS, into the two nuts in the slot.'],
-        notes: [{kind: 'tip', title: 'Room for the tool', text: 'One of the loose motor screws of the extruder stands in line with the upper screw, 39 mm from its head. A hex key has room there, a long screwdriver does not.'}]
+        notes: [
+          {kind: 'tip', title: 'Room for the tool', text: 'One of the loose motor screws of the extruder stands in line with the upper screw, 39 mm from its head. A hex key has room there, a long screwdriver does not.'},
+          {kind: 'check', title: 'Z endstop', text: 'Slide the bed carriage block along the rail to the extruder. The Z endstop has to touch the side of the carriage of the rail. If it does not, the optional Z endstop shim is for this: see the step "Z endstop shim (optional)" earlier in this chapter.'}
+        ]
       },
       {
         id: 'zcol-complete', ...COMPLETE, title: 'Z column',

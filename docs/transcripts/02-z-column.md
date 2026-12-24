@@ -107,7 +107,7 @@ four pictures for six instructions.
 
 three pictures. two are not tied: the block on the carriage of the rail with four screws above its four holes, and the screws in. the third shows the block above the carriage.
 
-hardware: M3x12 SHCS x4, by the picture. page steps `zcol-carriage` and `zcol-carriage-screws`. before them comes `zcol-shim`, for a part the CAD has on the carriage of the rail and the guide does not (see "CAD vs guide").
+hardware: M3x12 SHCS x4, by the picture. page steps `zcol-carriage` and `zcol-carriage-screws`. before them comes `zcol-shim`, for an optional part the CAD has on the carriage of the rail and the guide does not (see "CAD vs guide").
 
 ### step 8, "Install the Z Belt Retainer Block"
 
@@ -210,7 +210,9 @@ what the page does, after SPEC decision 4 (a CAD part no guide installs is drawn
 
 no guide has it. the wiki's [Mods](https://wiki.positron3d.com/en/Printers/Positron/Mods) page, read on 2026-12-23, says the endstop on the extruder is triggered by the carriage of the Z rail, and its page [Z-Endstop Upgrade](https://wiki.positron3d.com/en/Printers/Positron/Mods/Z-Endstop) mounts and wires that endstop. neither names a shim. the rest of the wiki was not searched. the repository's `Experimental Release Printed Parts/Z Column/Z_Endstop_Shim - 1x - Accent - V1.0`, an STL file without a README, is 813 mm³ and 4.8 mm deep. the CAD body is 485 mm³ and 4.4 mm deep: another version of the part.
 
-what the page does: the shim is drawn where the CAD has it, in the steps of guide step 7. `zcol-shim` puts it on the carriage of the rail from the front, before `zcol-carriage` brings the bed carriage block. its note says that the CAD has it and LDO's guide does not, and links to the repository's folder. it hangs on the rail (`parent: zcol-rail`) and is drawn as accent, after the file name.
+what it is for, from Erik for the Positron team on 2026-12-24: the shim is an optional part, for a printer whose Z endstop does not touch the side of the Z carriage.
+
+what the page does: the shim is drawn where the CAD has it, in the steps of guide step 7. `zcol-shim` puts it on the carriage of the rail from the front, before `zcol-carriage` brings the bed carriage block. its text says that the shim is optional and what it is for. one note says how to tell: the endstop is on the extruder, which comes onto the column at the end of the chapter, and fitting the shim later means taking the bed carriage block off again, because the block's four screws pass through it (CAD). that note is the page's own reasoning, not the team's words. the other note says that LDO's guide does not have the part, and links to the repository's folder. `zcol-extruder-screws` has the check: the endstop has to touch the side of the carriage, and the shim is for a printer where it does not. the shim hangs on the rail (`parent: zcol-rail`) and is drawn as accent, after the file name.
 
 ### step by step
 
@@ -241,7 +243,7 @@ what the page does: the shim is drawn where the CAD has it, in the steps of guid
 
 - **how the Lip Spool Holder is put together.** the README does not say, and the page does not either: it shows the holder coming on in one piece
 - **colour of the Lip Spool Holder.** its file names carry no colour. both parts are drawn as primary, for want of a source. the Z top stopper it replaces is accent
-- **which shim.** the CAD's `z_endstop_shim` is not the body of the repository's STL file (see above), and nothing describes either
+- **which shim.** the CAD's `z_endstop_shim` is not the body of the repository's STL file (see above), and nothing describes either. the page names no file to print
 - **`M3x16 SHCS`.** the CAD lists it beside `z_endstop_shim`. by position it is the screw of the top stopper's place, not a part of the shim
 - **ball plunger.** the CAD draws the arm with ball, spring and plug, which the repository calls the default from batch 3 on. the guide offers the ball plunger arm as the updated version
 

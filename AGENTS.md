@@ -41,6 +41,12 @@ apply the two-search test: **if a future reader could find it with two greps, le
 what belongs here is the decision, the constraint that forced it, the alternative rejected, and
 the measurement nobody will repeat.
 
+- 2026-12-24 - the tab under the Z drive outer housing is a printed support that the builder
+  breaks off, and the Z endstop shim is an optional part, for a printer whose Z endstop does
+  not touch the side of the Z carriage. both come from the owner, for the Positron team: no
+  guide and no wiki page says either. what the page adds about the shim is its own reasoning
+  from the CAD: that it can only be judged once the extruder is on the column, and that
+  fitting it later means taking the bed carriage block off.
 - 2026-12-23 - chapter 01 teaches Extruder V2 with steps deduced from the CAD (by an Opus 5.6
   subagent at xhigh effort), the one exception to "a step never says more than LDO's guide".
   the CAD's extruder is V2, and LDO's guide 1 builds the first extruder. what forced the order:
@@ -59,7 +65,8 @@ the measurement nobody will repeat.
   a note and no instruction: the Lip Spool Holder (a mod from the Positron repository, where
   the guide's Z top stopper goes) and a Z endstop shim under the bed carriage block. a tab
   under the Z drive outer housing is left out: it shares volume with the motor and reaches
-  below the feet. all three are questions in `docs/guide-findings.md`. owner's call pending.
+  below the feet. all three were questions in `docs/guide-findings.md`. superseded by the
+  owner's answers of 2026-12-24.
 - 2026-12-23 - the STEP reader also reads surface bodies. 74 leaf shapes of the STEP hold no
   solid, all on circuit boards, the mainboard's own board among them. rejected: leaving them
   out, which drew the mainboard as loose components.
