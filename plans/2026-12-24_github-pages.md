@@ -37,9 +37,15 @@ differ from the CAD and from themselves, become public with the rest.
       the STEP
 - [x] `npm run build` (the model file is unchanged, `model-a44528f1e1.bin`), `npm test` 170 of
       170, commit
-- [ ] fast-forward `main`, create the public repository, push `main` with the LFS object, set
-      the repository's description and homepage
-- [ ] `npm run deploy`, Pages serving `gh-pages`
-- [ ] check the live page and its model file over https against `dist/`, and load it in headless
-      Chrome
-- [ ] record the publish here
+- [x] fast-forward `main`, create the public repository, push `main` with the LFS object, set
+      the repository's description and homepage. `main` is at `c9a1827`. the checkout of `main`
+      left the LFS pointer in `source/`, as `.lfsconfig` makes it: the STEP was put back from
+      the local LFS store with `git -c lfs.fetchexclude="" lfs checkout`
+- [x] `npm run deploy` (170 of 170), the site built from `c9a1827`. GitHub turned Pages on by
+      itself when the branch arrived: source `gh-pages` at `/`, HTTPS enforced
+- [x] check the live page and its model file over https against `dist/`: both byte-identical
+      (`index.html` 471,805 bytes, `model-a44528f1e1.bin` 8,086,680 bytes). in headless Chrome
+      the live page loads and draws the model, shows 245 steps, the notice with its two
+      exceptions and the links to the repository and its issues, and opens
+      `#zcol-holder-screws`. no page errors
+- [x] record the publish here
